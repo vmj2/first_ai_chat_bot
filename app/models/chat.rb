@@ -1,5 +1,5 @@
 class Chat < ApplicationRecord
-  belongs_to :user_info
+  belongs_to :input
   has_many :messages, dependent: :destroy
-  has_many :tax_reports, dependent: :destroy
+  has_many :outputs, dependent: :destroy
 end
