@@ -1,0 +1,10 @@
+<div class="container mt-4">
+  <h1>Calcula tu impuesto anual</h1>
+  <p>Año tributario <%= TaxCalculator::TAX_YEAR %>. Escribe los montos anuales en pesos chilenos, sin puntos ni comas.</p>
+
+  <%= simple_form_for @input do |f| %>
+    <%= f.input :annual_taxable_income_clp, label: "Ingreso anual (renta imponible)" %>
+    <%= f.input :annual_tax_withheld_clp, label: "Impuesto ya retenido en el año" %>
+    <%= f.button :submit, "Calcular", class: "btn btn-primary" %>
+  <% end %>
+</div>

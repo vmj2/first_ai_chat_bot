@@ -1,0 +1,18 @@
+<div class="container mt-4">
+  <h1>Tu estimación <%= @input.tax_year %></h1>
+
+  <p>Ingreso anual: $<%= number_with_delimiter(@input.annual_taxable_income_clp, delimiter: ".") %></p>
+  <p>Impuesto del año: $<%= number_with_delimiter(@output.calculated_tax_clp, delimiter: ".") %></p>
+  <p>Impuesto ya retenido: $<%= number_with_delimiter(@output.withheld_tax_clp, delimiter: ".") %></p>
+
+  <% if @output.balance_clp.positive? %>
+    <h2>Pagarías $<%= number_with_delimiter(@output.balance_clp, delimiter: ".") %></h2>
+  <% elsif @output.balance_clp.negative? %>
+    <h2>Te devolverían $<%= number_with_delimiter(@output.balance_clp.abs, delimiter: ".") %></h2>
+  <% else %>
+    <h2>No pagarías ni te devolverían nada</h2>
+  <% end %>
+
+  <p>Es una estimación con la tabla del SII. No reemplaza tu declaración.</p>
+  <p><%= link_to "Calcular otra vez", new_input_path, class: "btn btn-outline-primary" %></p>
+</div>

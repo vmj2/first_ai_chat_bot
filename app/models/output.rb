@@ -3,6 +3,10 @@ class Output < ApplicationRecord
   belongs_to :chat, optional: true
   validate :chat_matches_input
 
+  def balance_clp
+    calculated_tax_clp - withheld_tax_clp
+  end
+
   private
 
   def chat_matches_input
