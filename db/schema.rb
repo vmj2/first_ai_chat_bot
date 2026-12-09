@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_053645) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_013254) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -31,6 +31,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_053645) do
     t.jsonb "extra_income"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "annual_taxable_income_clp"
+    t.bigint "annual_tax_withheld_clp"
     t.index ["user_id"], name: "index_inputs_on_user_id"
   end
 
@@ -44,7 +46,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_053645) do
   end
 
   create_table "outputs", force: :cascade do |t|
-    t.bigint "chat_id", null: false
+    t.bigint "chat_id"
     t.integer "tax_year"
     t.jsonb "inputs_snapshot"
     t.string "rules_version"
@@ -53,7 +55,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_053645) do
     t.jsonb "breakdown"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "input_id", null: false
     t.index ["chat_id"], name: "index_outputs_on_chat_id"
+    t.index ["input_id"], name: "index_outputs_on_input_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -72,4 +76,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_053645) do
   add_foreign_key "inputs", "users"
   add_foreign_key "messages", "chats"
   add_foreign_key "outputs", "chats"
+  add_foreign_key "outputs", "inputs"
 end
