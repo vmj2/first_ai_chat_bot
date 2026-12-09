@@ -1,0 +1,25 @@
+<nav class="navbar navbar-expand-md navbar-light navbar-app">
+  <div class="container">
+    <%= link_to root_path, class: "navbar-brand" do %>
+      <span class="brand-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+      Asistente Fiscal IA
+    <% end %>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu" aria-controls="navbarMenu" aria-expanded="false" aria-label="Abrir menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarMenu">
+      <ul class="navbar-nav ms-auto align-items-md-center">
+        <% if user_signed_in? %>
+          <li class="nav-item"><%= link_to "Calcular mi impuesto", new_input_path, class: "nav-link" %></li>
+          <li class="nav-item"><span class="navbar-text"><%= current_user.email %></span></li>
+          <li class="nav-item"><%= button_to "Cerrar sesión", destroy_user_session_path, method: :delete, class: "btn btn-outline-primary btn-sm" %></li>
+        <% else %>
+          <li class="nav-item"><%= link_to "Iniciar sesión", new_user_session_path, class: "nav-link" %></li>
+          <li class="nav-item"><%= link_to "Crear cuenta", new_user_registration_path, class: "btn btn-primary btn-sm" %></li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+</nav>
