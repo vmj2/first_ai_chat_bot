@@ -1,0 +1,15 @@
+<div class="container narrow-page">
+  <div class="panel">
+    <h1>Crear cuenta</h1>
+
+    <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+      <%= f.error_notification %>
+      <%= f.input :email, label: "Correo", required: true, autofocus: true, input_html: { autocomplete: "email" } %>
+      <%= f.input :password, label: "Contraseña", required: true, hint: "Mínimo 6 caracteres", input_html: { autocomplete: "new-password" } %>
+      <%= f.input :password_confirmation, label: "Repite la contraseña", required: true, input_html: { autocomplete: "new-password" } %>
+      <%= f.button :submit, "Crear cuenta", class: "btn btn-primary w-100" %>
+    <% end %>
+
+    <p class="panel-switch">¿Ya tienes cuenta? <%= link_to "Iniciar sesión", new_user_session_path %></p>
+  </div>
+</div>

@@ -1,9 +1,40 @@
-<h1>Asistente Fiscal IA</h1>
+<div class="hero">
+  <div class="container">
+    <span class="hero-badge">Operación Renta · Chile</span>
+    <h1>Entiende tu impuesto anual sin enredos</h1>
+    <p class="hero-lead">Ingresa tu ingreso del año y lo que ya te retuvieron, y obtén una estimación de tu Impuesto Global Complementario: cuánto te toca pagar o cuánto te devuelven.</p>
+    <% if user_signed_in? %>
+      <%= link_to "Calcular mi impuesto", new_input_path, class: "btn btn-light btn-lg" %>
+    <% else %>
+      <%= link_to "Comenzar gratis", new_user_registration_path, class: "btn btn-light btn-lg" %>
+      <%= link_to "Ya tengo cuenta", new_user_session_path, class: "btn btn-outline-light btn-lg" %>
+    <% end %>
+  </div>
+</div>
 
-<% if user_signed_in? %>
-  <p>Sesión iniciada como <%= current_user.email %></p>
-  <%= button_to "Cerrar sesión", destroy_user_session_path, method: :delete %>
-<% else %>
-  <p><%= link_to "Crear cuenta", new_user_registration_path %></p>
-  <p><%= link_to "Iniciar sesión", new_user_session_path %></p>
-<% end %>
+<div class="container how-it-works">
+  <h2>Cómo funciona</h2>
+  <div class="row g-4">
+    <div class="col-12 col-md-4">
+      <div class="step-card">
+        <i class="fa-solid fa-file-invoice-dollar"></i>
+        <h3>1. Ingresa tus datos del año</h3>
+        <p>Tu ingreso anual y el impuesto que ya te retuvieron.</p>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="step-card">
+        <i class="fa-solid fa-calculator"></i>
+        <h3>2. Calculamos con la tabla del SII</h3>
+        <p>Aplicamos los tramos oficiales del año tributario 2026.</p>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="step-card">
+        <i class="fa-solid fa-circle-check"></i>
+        <h3>3. Entiende tu resultado</h3>
+        <p>Mira cuánto pagarías o cuánto te devolverían.</p>
+      </div>
+    </div>
+  </div>
+</div>

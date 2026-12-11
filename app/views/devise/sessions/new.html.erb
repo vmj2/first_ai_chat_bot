@@ -1,0 +1,14 @@
+<div class="container narrow-page">
+  <div class="panel">
+    <h1>Iniciar sesión</h1>
+
+    <%= simple_form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+      <%= f.input :email, label: "Correo", required: false, autofocus: true, input_html: { autocomplete: "email" } %>
+      <%= f.input :password, label: "Contraseña", required: false, input_html: { autocomplete: "current-password" } %>
+      <%= f.input :remember_me, as: :boolean, label: "Recordarme" if devise_mapping.rememberable? %>
+      <%= f.button :submit, "Entrar", class: "btn btn-primary w-100" %>
+    <% end %>
+
+    <p class="panel-switch">¿No tienes cuenta? <%= link_to "Crear cuenta", new_user_registration_path %></p>
+  </div>
+</div>
