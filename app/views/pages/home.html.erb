@@ -1,40 +1,174 @@
-<div class="hero">
-  <div class="container">
-    <span class="hero-badge">Operación Renta · Chile</span>
-    <h1>Entiende tu impuesto anual sin enredos</h1>
-    <p class="hero-lead">Ingresa tu ingreso del año y lo que ya te retuvieron, y obtén una estimación de tu Impuesto Global Complementario: cuánto te toca pagar o cuánto te devuelven.</p>
-    <% if user_signed_in? %>
-      <%= link_to "Calcular mi impuesto", new_input_path, class: "btn btn-light btn-lg" %>
-    <% else %>
-      <%= link_to "Comenzar gratis", new_user_registration_path, class: "btn btn-light btn-lg" %>
-      <%= link_to "Ya tengo cuenta", new_user_session_path, class: "btn btn-outline-light btn-lg" %>
-    <% end %>
-  </div>
-</div>
 
-<div class="container how-it-works">
-  <h2>Cómo funciona</h2>
-  <div class="row g-4">
-    <div class="col-12 col-md-4">
-      <div class="step-card">
-        <i class="fa-solid fa-file-invoice-dollar"></i>
-        <h3>1. Ingresa tus datos del año</h3>
-        <p>Tu ingreso anual y el impuesto que ya te retuvieron.</p>
-      </div>
-    </div>
-    <div class="col-12 col-md-4">
-      <div class="step-card">
-        <i class="fa-solid fa-calculator"></i>
-        <h3>2. Calculamos con la tabla del SII</h3>
-        <p>Aplicamos los tramos oficiales del año tributario 2026.</p>
-      </div>
-    </div>
-    <div class="col-12 col-md-4">
-      <div class="step-card">
-        <i class="fa-solid fa-circle-check"></i>
-        <h3>3. Entiende tu resultado</h3>
-        <p>Mira cuánto pagarías o cuánto te devolverían.</p>
+<div class="fiscal-landing">
+
+  <div class="hero">
+    <div class="container">
+
+      <!-- Nueva estructura de dos columnas -->
+      <div class="row align-items-center g-5">
+
+        <div class="col-12 col-lg-7">
+          <span class="hero-badge">Operación Renta · Chile</span>
+
+          <h1>Entiende tu impuesto anual <span>sin enredos</span></h1>
+
+          <p class="hero-lead">
+            Ingresa tu ingreso del año y lo que ya te retuvieron,
+            y obtén una estimación de tu Impuesto Global Complementario:
+            cuánto te toca pagar o cuánto te devuelven.
+          </p>
+
+          <% if user_signed_in? %>
+            <%= link_to "Calcular mi impuesto", new_input_path, class: "btn btn-primary btn-lg" %>
+          <% else %>
+            <%= link_to "Comenzar gratis", new_user_registration_path, class: "btn btn-primary btn-lg" %>
+            <%= link_to "Ya tengo cuenta", new_user_session_path, class: "btn btn-outline-primary btn-lg" %>
+          <% end %>
+
+          <p class="fiscal-note">
+            <i class="fa-solid fa-circle-check"></i>
+            No necesitas conocimientos contables.
+          </p>
+        </div>
+
+        <!-- Nueva tarjeta de resumen tributario -->
+        <div class="col-12 col-lg-5">
+          <div class="fiscal-preview">
+
+            <div class="preview-header">
+              <div class="preview-icon">
+                <i class="fa-solid fa-chart-line"></i>
+              </div>
+              <div>
+                <h3>Resumen tributario</h3>
+                <p>Ejemplo ilustrativo</p>
+              </div>
+            </div>
+
+            <div class="preview-item">
+              <span>Ingresos anuales</span>
+              <strong>$24.000.000</strong>
+              <div class="preview-bar">
+                <div></div>
+              </div>
+            </div>
+
+            <div class="preview-item">
+              <span>Impuestos retenidos</span>
+              <strong>$1.200.000</strong>
+            </div>
+
+            <div class="preview-result">
+              <span>
+                <i class="fa-solid fa-circle-check"></i>
+                Ejemplo de devolución
+              </span>
+              <strong>$450.000</strong>
+              <small>Montos ilustrativos, no un cálculo real.</small>
+            </div>
+
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
+
+  <!-- Nueva barra de características -->
+  <section class="fiscal-trust">
+    <div class="container">
+      <div class="fiscal-trust-items">
+
+        <span>
+          <i class="fa-solid fa-shield-halved"></i>
+          Cálculo en el sistema
+        </span>
+
+        <span>
+          <i class="fa-solid fa-calculator"></i>
+          Tablas del SII
+        </span>
+
+        <span>
+          <i class="fa-solid fa-circle-check"></i>
+          Fácil de utilizar
+        </span>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección original Cómo funciona, mejorada -->
+  <div class="container how-it-works" id="como-funciona">
+
+    <div class="fiscal-section-heading">
+      <span>SIMPLE Y TRANSPARENTE</span>
+      <h2>Cómo funciona</h2>
+      <p>Tu estimación tributaria en tres simples pasos.</p>
+    </div>
+
+    <div class="row g-4">
+
+      <div class="col-12 col-md-4">
+        <div class="step-card">
+          <span class="step-number">01</span>
+          <div class="step-icon">
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+          </div>
+          <h3>Ingresa tus datos del año</h3>
+          <p>Tu ingreso anual y el impuesto que ya te retuvieron.</p>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="step-card">
+          <span class="step-number">02</span>
+          <div class="step-icon">
+            <i class="fa-solid fa-calculator"></i>
+          </div>
+          <h3>Calculamos con la tabla del SII</h3>
+          <p>Aplicamos los tramos oficiales del año tributario 2026.</p>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="step-card">
+          <span class="step-number">03</span>
+          <div class="step-icon">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <h3>Entiende tu resultado</h3>
+          <p>Mira cuánto pagarías o cuánto te devolverían.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Nueva llamada a la acción -->
+  <section class="fiscal-cta">
+    <div class="container">
+      <h2>Toma el control de tus impuestos.</h2>
+      <p>Empieza tu estimación en minutos.</p>
+
+      <% if user_signed_in? %>
+        <%= link_to "Calcular mi impuesto", new_input_path, class: "btn btn-primary btn-lg" %>
+      <% else %>
+        <%= link_to "Comenzar ahora", new_user_registration_path, class: "btn btn-primary btn-lg" %>
+      <% end %>
+
+    </div>
+  </section>
+
+  <!-- Nuevo footer -->
+  <footer class="fiscal-footer">
+    <div class="container">
+      <p>© 2026 Asistente Fiscal IA · Proyecto Le Wagon</p>
+      <small>
+        Herramienta de estimación. No sustituye el
+        asesoramiento tributario profesional.
+      </small>
+    </div>
+  </footer>
+
 </div>
