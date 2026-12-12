@@ -53,21 +53,26 @@
       <!-- Mensajes -->
       <div class="chat-messages">
 
-        <div class="chat-welcome">
+        <% unless @message.present? %>
 
-          <div class="welcome-icon">
-            <i class="fa-solid fa-robot"></i>
+          <div class="chat-welcome">
+
+            <div class="welcome-icon">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+
+            <h2>¿En qué puedo ayudarte?</h2>
+
+            <p>
+              Estoy aquí para ayudarte a entender tus impuestos
+              y estimar tu Impuesto Global Complementario.
+            </p>
+
           </div>
 
-          <h2>¿En qué puedo ayudarte?</h2>
+        <% end %>
 
-          <p>
-            Estoy aquí para ayudarte a entender tus impuestos
-            y estimar tu Impuesto Global Complementario.
-          </p>
-
-        </div>
-
+        <!-- Mensaje inicial del asistente -->
         <div class="message message-assistant">
 
           <div class="message-avatar">
@@ -86,19 +91,66 @@
 
         </div>
 
+        <!-- Mensaje del usuario -->
+        <% if @message.present? %>
+
+          <div class="message message-user">
+
+            <div class="message-avatar">
+              <i class="fa-solid fa-user"></i>
+            </div>
+
+            <div class="message-content">
+              <span class="message-author">Tú</span>
+
+              <div class="message-bubble">
+                <%= @message %>
+              </div>
+            </div>
+
+          </div>
+
+        <% end %>
+
+        <!-- Respuesta de la IA -->
+        <% if @reply.present? %>
+
+          <div class="message message-assistant">
+
+            <div class="message-avatar">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+
+            <div class="message-content">
+              <span class="message-author">Asistente Fiscal IA</span>
+
+              <div class="message-bubble">
+                <%= simple_format(@reply) %>
+              </div>
+            </div>
+
+          </div>
+
+        <% end %>
+
       </div>
 
       <!-- Campo de mensaje -->
       <div class="chat-composer">
 
-      <%= form_with url: tax_chat_path, method: :post, class: "chat-input-wrapper", data: { turbo: false } do |form| %>
-        <%= form.text_area :message, class: "chat-input", rows: 1, placeholder: "Escribe tu mensaje...", aria: { label: "Mensaje" }, required: true %>
+        <%= form_with url: tax_chat_path, method: :post, class: "chat-input-wrapper", data: { turbo: false } do |form| %>
+
+          <%= form.text_area :message,
+              class: "chat-input",
+              rows: 1,
+              placeholder: "Escribe tu mensaje...",
+              aria: { label: "Mensaje" },
+              required: true %>
+
           <button type="submit" class="chat-send-btn" aria-label="Enviar mensaje">
             <i class="fa-solid fa-paper-plane"></i>
           </button>
-        <% end %>
-        <% if @reply %>
-          <p role="status"><%= @reply %></p>
+
         <% end %>
 
         <p class="chat-disclaimer">
