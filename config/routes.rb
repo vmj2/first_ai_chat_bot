@@ -15,4 +15,5 @@ Rails.application.routes.draw do
   # root "posts#index"
 
   resources :inputs, only: [:new, :create, :show]
+  get "/chat", to: "tax_chats#show", as: :tax_chat
 end
