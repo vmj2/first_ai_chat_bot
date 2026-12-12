@@ -75,3 +75,6 @@ end
 gem "devise", "~> 5.0"
 
 gem "ruby_llm", "~> 2.2"
+
+# Render assistant Markdown in chat.
+gem "rdoc", "~> 8.1", require: false

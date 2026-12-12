@@ -1,120 +1,52 @@
-<div class="fiscal-chat">
+<% turbo_exempts_page_from_cache %>
 
-  <div class="chat-layout">
+<%= turbo_frame_tag "fiscal_chat", data: { turbo_action: "advance" } do %>
+  <div class="fiscal-chat">
 
-    <!-- Barra lateral -->
-    <aside class="chat-sidebar">
+    <div class="chat-layout">
 
-      <div class="sidebar-header">
-        <h2>Mis consultas</h2>
+      <!-- Barra lateral -->
+      <%= render "chats/sidebar" %>
 
-        <button type="button" class="new-chat-btn" disabled>
-          <i class="fa-solid fa-plus"></i>
-          Nueva consulta
-        </button>
-      </div>
+      <!-- Ventana principal -->
+      <main class="chat-main" data-controller="chat">
 
-      <div class="chat-history">
+        <div class="chat-header">
 
-        <span class="history-label">CONVERSACIONES</span>
-
-        <div class="history-item active">
-          <i class="fa-regular fa-comment"></i>
-          <span>Consulta tributaria</span>
-        </div>
-
-      </div>
-
-      <div class="sidebar-footer">
-        <%= link_to new_input_path, class: "manual-calculation" do %>
-          <i class="fa-solid fa-calculator"></i>
-          Cálculo manual
-        <% end %>
-      </div>
-
-    </aside>
-
-    <!-- Ventana principal -->
-    <main class="chat-main">
-
-      <div class="chat-header">
-
-        <div class="assistant-avatar">
-          <i class="fa-solid fa-robot"></i>
-        </div>
-
-        <div class="assistant-info">
-          <h1>Asistente Fiscal IA</h1>
-          <p>Operación Renta · Chile 2026</p>
-        </div>
-
-      </div>
-
-      <!-- Mensajes -->
-      <div class="chat-messages">
-
-        <% unless @message.present? %>
-
-          <div class="chat-welcome">
-
-            <div class="welcome-icon">
-              <i class="fa-solid fa-robot"></i>
-            </div>
-
-            <h2>¿En qué puedo ayudarte?</h2>
-
-            <p>
-              Estoy aquí para ayudarte a entender tus impuestos
-              y estimar tu Impuesto Global Complementario.
-            </p>
-
-          </div>
-
-        <% end %>
-
-        <!-- Mensaje inicial del asistente -->
-        <div class="message message-assistant">
-
-          <div class="message-avatar">
+          <div class="assistant-avatar">
             <i class="fa-solid fa-robot"></i>
           </div>
 
-          <div class="message-content">
-            <span class="message-author">Asistente Fiscal IA</span>
-
-            <div class="message-bubble">
-              ¡Hola! Puedo ayudarte a estimar tu impuesto anual.
-              Para comenzar, cuéntame cuáles fueron tus ingresos
-              durante el año.
-            </div>
+          <div class="assistant-info">
+            <h1>Asistente Fiscal IA</h1>
+            <p>Operación Renta · Chile 2026</p>
           </div>
 
         </div>
 
-        <!-- Mensaje del usuario -->
-        <% if @message.present? %>
+        <!-- Mensajes -->
+        <div class="chat-messages" data-chat-target="scrollArea">
 
-          <div class="message message-user">
+          <% if @messages.empty? %>
 
-            <div class="message-avatar">
-              <i class="fa-solid fa-user"></i>
-            </div>
+            <div class="chat-welcome">
 
-            <div class="message-content">
-              <span class="message-author">Tú</span>
-
-              <div class="message-bubble">
-                <%= @message %>
+              <div class="welcome-icon">
+                <i class="fa-solid fa-robot"></i>
               </div>
+
+              <h2>¿En qué puedo ayudarte?</h2>
+
+              <p>
+                Estoy aquí para ayudarte a entender tus impuestos
+                y estimar tu Impuesto Global Complementario.
+              </p>
+
             </div>
 
-          </div>
+          <% end %>
 
-        <% end %>
-
-        <!-- Respuesta de la IA -->
-        <% if @reply.present? %>
-
+          <!-- Mensaje inicial del asistente -->
           <div class="message message-assistant">
 
             <div class="message-avatar">
@@ -125,43 +57,26 @@
               <span class="message-author">Asistente Fiscal IA</span>
 
               <div class="message-bubble">
-                <%= simple_format(@reply) %>
+                ¡Hola! Puedo ayudarte a estimar tu impuesto anual.
+                Para comenzar, cuéntame cuáles fueron tus ingresos
+                durante el año.
               </div>
             </div>
 
           </div>
 
-        <% end %>
+          <div id="<%= @chat&.persisted? ? dom_id(@chat, :messages) : "chat_messages" %>" role="log" aria-label="Mensajes de la consulta">
+            <%= render partial: "chats/message", collection: @messages, as: :message %>
+          </div>
 
-      </div>
+        </div>
 
-      <!-- Campo de mensaje -->
-      <div class="chat-composer">
+        <!-- Campo de mensaje -->
+        <%= render "chats/composer" %>
 
-        <%= form_with url: tax_chat_path, method: :post, class: "chat-input-wrapper", data: { turbo: false } do |form| %>
+      </main>
 
-          <%= form.text_area :message,
-              class: "chat-input",
-              rows: 1,
-              placeholder: "Escribe tu mensaje...",
-              aria: { label: "Mensaje" },
-              required: true %>
-
-          <button type="submit" class="chat-send-btn" aria-label="Enviar mensaje">
-            <i class="fa-solid fa-paper-plane"></i>
-          </button>
-
-        <% end %>
-
-        <p class="chat-disclaimer">
-          El asistente proporciona estimaciones y no sustituye
-          el asesoramiento tributario profesional.
-        </p>
-
-      </div>
-
-    </main>
+    </div>
 
   </div>
-
-</div>
+<% end %>

@@ -494,6 +494,7 @@ DEPENDENCIES
   pg (~> 1.1)
   puma (>= 5.0)
   rails (~> 8.1.4, >= 8.1.4.1)
+  rdoc (~> 8.1)
   rubocop-rails-omakase
   ruby_llm (~> 2.2)
   sassc-rails

@@ -1,0 +1,10 @@
+<% from_user = message.role == "user" %>
+<div id="<%= dom_id(message) %>" class="message <%= from_user ? "message-user" : "message-assistant" %>" data-chat-target="message">
+  <div class="message-avatar">
+    <i class="fa-solid <%= from_user ? "fa-user" : "fa-robot" %>"></i>
+  </div>
+  <div class="message-content">
+    <span class="message-author"><%= from_user ? "Tú" : "Asistente Fiscal IA" %></span>
+    <div class="message-bubble"><%= from_user ? simple_format(h(message.content)) : assistant_markdown(message.content) %></div>
+  </div>
+</div>

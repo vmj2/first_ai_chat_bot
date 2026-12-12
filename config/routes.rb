@@ -17,4 +17,5 @@ Rails.application.routes.draw do
   resources :inputs, only: [:new, :create, :show]
   get "/chat", to: "tax_chats#show", as: :tax_chat
   post "/chat", to: "tax_chats#create"
+  get "chats/:id", to: "tax_chats#show", as: :saved_tax_chat
 end
