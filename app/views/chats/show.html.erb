@@ -91,26 +91,15 @@
       <!-- Campo de mensaje -->
       <div class="chat-composer">
 
-        <div class="chat-input-wrapper">
-
-          <textarea
-            class="chat-input"
-            placeholder="Escribe tu mensaje..."
-            rows="1"
-            aria-label="Mensaje"
-            disabled
-          ></textarea>
-
-          <button
-            type="button"
-            class="chat-send-btn"
-            aria-label="Enviar mensaje"
-            disabled
-          >
+      <%= form_with url: tax_chat_path, method: :post, class: "chat-input-wrapper", data: { turbo: false } do |form| %>
+        <%= form.text_area :message, class: "chat-input", rows: 1, placeholder: "Escribe tu mensaje...", aria: { label: "Mensaje" }, required: true %>
+          <button type="submit" class="chat-send-btn" aria-label="Enviar mensaje">
             <i class="fa-solid fa-paper-plane"></i>
           </button>
-
-        </div>
+        <% end %>
+        <% if @reply %>
+          <p role="status"><%= @reply %></p>
+        <% end %>
 
         <p class="chat-disclaimer">
           El asistente proporciona estimaciones y no sustituye
