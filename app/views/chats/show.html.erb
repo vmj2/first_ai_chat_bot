@@ -1,0 +1,126 @@
+<div class="fiscal-chat">
+
+  <div class="chat-layout">
+
+    <!-- Barra lateral -->
+    <aside class="chat-sidebar">
+
+      <div class="sidebar-header">
+        <h2>Mis consultas</h2>
+
+        <button type="button" class="new-chat-btn" disabled>
+          <i class="fa-solid fa-plus"></i>
+          Nueva consulta
+        </button>
+      </div>
+
+      <div class="chat-history">
+
+        <span class="history-label">CONVERSACIONES</span>
+
+        <div class="history-item active">
+          <i class="fa-regular fa-comment"></i>
+          <span>Consulta tributaria</span>
+        </div>
+
+      </div>
+
+      <div class="sidebar-footer">
+        <%= link_to new_input_path, class: "manual-calculation" do %>
+          <i class="fa-solid fa-calculator"></i>
+          Cálculo manual
+        <% end %>
+      </div>
+
+    </aside>
+
+    <!-- Ventana principal -->
+    <main class="chat-main">
+
+      <div class="chat-header">
+
+        <div class="assistant-avatar">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+
+        <div class="assistant-info">
+          <h1>Asistente Fiscal IA</h1>
+          <p>Operación Renta · Chile 2026</p>
+        </div>
+
+      </div>
+
+      <!-- Mensajes -->
+      <div class="chat-messages">
+
+        <div class="chat-welcome">
+
+          <div class="welcome-icon">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+
+          <h2>¿En qué puedo ayudarte?</h2>
+
+          <p>
+            Estoy aquí para ayudarte a entender tus impuestos
+            y estimar tu Impuesto Global Complementario.
+          </p>
+
+        </div>
+
+        <div class="message message-assistant">
+
+          <div class="message-avatar">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+
+          <div class="message-content">
+            <span class="message-author">Asistente Fiscal IA</span>
+
+            <div class="message-bubble">
+              ¡Hola! Puedo ayudarte a estimar tu impuesto anual.
+              Para comenzar, cuéntame cuáles fueron tus ingresos
+              durante el año.
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Campo de mensaje -->
+      <div class="chat-composer">
+
+        <div class="chat-input-wrapper">
+
+          <textarea
+            class="chat-input"
+            placeholder="Escribe tu mensaje..."
+            rows="1"
+            aria-label="Mensaje"
+            disabled
+          ></textarea>
+
+          <button
+            type="button"
+            class="chat-send-btn"
+            aria-label="Enviar mensaje"
+            disabled
+          >
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+
+        </div>
+
+        <p class="chat-disclaimer">
+          El asistente proporciona estimaciones y no sustituye
+          el asesoramiento tributario profesional.
+        </p>
+
+      </div>
+
+    </main>
+
+  </div>
+
+</div>
