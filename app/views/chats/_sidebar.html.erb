@@ -1,0 +1,36 @@
+<aside class="chat-sidebar" id="<%= @chat&.persisted? ? dom_id(@chat, :sidebar) : "chat_sidebar" %>">
+
+  <div class="sidebar-header">
+    <h2>Consultas recientes</h2>
+
+    <%= link_to tax_chat_path, class: "new-chat-btn" do %>
+      <i class="fa-solid fa-plus"></i>
+      Nueva consulta
+    <% end %>
+  </div>
+
+  <div class="chat-history">
+
+    <% if @conversations.empty? %>
+      <p class="history-label">Todavía no tienes consultas.</p>
+    <% end %>
+
+    <% @conversations.each do |conversation| %>
+      <%= link_to saved_tax_chat_path(conversation),
+          class: class_names("history-item", active: @chat&.id == conversation.id),
+          aria: (@chat&.id == conversation.id ? { current: "page" } : {}) do %>
+        <i class="fa-regular fa-comment"></i>
+        <span>Consulta del <%= conversation.created_at.in_time_zone("America/Santiago").strftime("%d/%m/%Y %H:%M") %></span>
+      <% end %>
+    <% end %>
+
+  </div>
+
+  <div class="sidebar-footer">
+    <%= link_to new_input_path, class: "manual-calculation", data: { turbo_frame: "_top" } do %>
+      <i class="fa-solid fa-calculator"></i>
+      Cálculo manual
+    <% end %>
+  </div>
+
+</aside>

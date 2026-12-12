@@ -1,0 +1,32 @@
+<div class="chat-composer" id="<%= @chat&.persisted? ? dom_id(@chat, :composer) : "chat_composer" %>">
+  <% if @chat_error.present? %>
+    <p class="text-danger mb-2" role="alert"><%= @chat_error %></p>
+  <% end %>
+
+  <%= form_with url: tax_chat_path, method: :post, class: "chat-input-wrapper" do |form| %>
+
+    <%= hidden_field_tag :chat_id, @chat.id if @chat&.persisted? %>
+
+    <%= form.text_area :message,
+        value: @message,
+        class: "chat-input",
+        rows: 1,
+        placeholder: "Escribe tu mensaje...",
+        aria: { label: "Mensaje", describedby: "chat_keyboard_hint" },
+        data: { action: "keydown->chat#submitOnEnter" },
+        required: true %>
+
+    <button type="submit" class="chat-send-btn" aria-label="Enviar mensaje" data-turbo-submits-with="&#8230;">
+      <i class="fa-solid fa-paper-plane"></i>
+    </button>
+
+  <% end %>
+
+  <p id="chat_keyboard_hint" class="chat-disclaimer mb-1">Enter para enviar. Shift + Enter para una nueva línea.</p>
+
+  <p class="chat-disclaimer">
+    El asistente proporciona estimaciones y no sustituye
+    el asesoramiento tributario profesional.
+  </p>
+
+</div>

@@ -1,0 +1,44 @@
+<div class="container reports-page">
+  <div class="reports-header">
+    <div>
+      <h1>Reportes de impuesto</h1>
+      <p class="text-muted">Tu estimación de la Operación Renta por año tributario.</p>
+    </div>
+    <%= link_to "Nuevo reporte", new_input_path, class: "btn btn-primary" %>
+  </div>
+
+  <% if @reports_by_year.empty? %>
+    <div class="panel text-center">
+      <h2>Aún no tienes reportes</h2>
+      <p class="text-muted">Ingresa dos montos de tu Certificado N°6 y te mostramos cuánto pagarías o te devolverían.</p>
+      <%= link_to "Crear mi primer reporte", new_input_path, class: "btn btn-primary" %>
+    </div>
+  <% else %>
+    <% @reports_by_year.each do |year, inputs| %>
+      <% latest = inputs.first %>
+      <% output = latest.outputs.last %>
+      <div class="panel report-card">
+        <div class="report-year">
+          <span class="report-label">Año tributario</span>
+          <span class="report-year-number"><%= year %></span>
+        </div>
+
+        <div class="report-result">
+          <% if output %>
+            <span class="report-label"><%= result_label(output) %></span>
+            <span class="report-amount <%= result_class(output) %>"><%= clp(output.balance_clp.abs) %></span>
+          <% end %>
+        </div>
+
+        <div class="report-meta">
+          <span>Actualizado el <%= latest.created_at.strftime("%d/%m/%Y") %></span>
+          <% if inputs.size > 1 %>
+            <span><%= inputs.size %> cálculos este año</span>
+          <% end %>
+        </div>
+
+        <%= link_to "Ver reporte", input_path(latest), class: "btn btn-outline-primary" %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

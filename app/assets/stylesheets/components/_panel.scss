@@ -64,3 +64,23 @@
   padding: 8px 0;
   border-bottom: 1px solid #EEEEEE;
 }
+
+.breakdown {
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: 8px;
+  background: $light-gray;
+}
+
+.breakdown h2 {
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.amount-preview {
+  display: block;
+  margin: -8px 0 16px;
+  color: $blue;
+  font-weight: 600;
+}

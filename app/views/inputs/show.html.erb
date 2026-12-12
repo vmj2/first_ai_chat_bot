@@ -1,16 +1,18 @@
 <div class="container narrow-page">
+  <%= link_to "← Mis reportes", inputs_path, class: "back-link" %>
+
   <div class="panel">
-    <h1>Tu estimación <%= @input.tax_year %></h1>
+    <h1>Reporte de impuesto <%= @input.tax_year %></h1>
 
     <% if @output.balance_clp.positive? %>
       <div class="result result-pay">
         <span class="result-label">Pagarías</span>
-        <span class="result-amount">$<%= number_with_delimiter(@output.balance_clp, delimiter: ".") %></span>
+        <span class="result-amount"><%= clp(@output.balance_clp) %></span>
       </div>
     <% elsif @output.balance_clp.negative? %>
       <div class="result result-refund">
         <span class="result-label">Te devolverían</span>
-        <span class="result-amount">$<%= number_with_delimiter(@output.balance_clp.abs, delimiter: ".") %></span>
+        <span class="result-amount"><%= clp(@output.balance_clp.abs) %></span>
       </div>
     <% else %>
       <div class="result result-none">
@@ -18,20 +20,28 @@
       </div>
     <% end %>
 
+    <h2 class="report-section-title">Tus datos</h2>
     <div class="detail-row">
-      <span>Ingreso anual</span>
-      <span>$<%= number_with_delimiter(@input.annual_taxable_income_clp, delimiter: ".") %></span>
-    </div>
-    <div class="detail-row">
-      <span>Impuesto del año</span>
-      <span>$<%= number_with_delimiter(@output.calculated_tax_clp, delimiter: ".") %></span>
+      <span>Renta neta anual</span>
+      <span><%= clp(@input.annual_taxable_income_clp) %></span>
     </div>
     <div class="detail-row">
       <span>Impuesto ya retenido</span>
-      <span>$<%= number_with_delimiter(@output.withheld_tax_clp, delimiter: ".") %></span>
+      <span><%= clp(@output.withheld_tax_clp) %></span>
+    </div>
+    <div class="detail-row">
+      <span>Impuesto del año</span>
+      <span><%= clp(@output.calculated_tax_clp) %></span>
+    </div>
+    <div class="detail-row">
+      <span>Calculado con</span>
+      <span><%= @output.rules_version %> · <%= @output.created_at.strftime("%d/%m/%Y") %></span>
     </div>
 
+    <%= render "breakdown", input: @input, output: @output %>
+
     <p class="text-muted small mt-3">Es una estimación con la tabla del SII. No reemplaza tu declaración.</p>
-    <%= link_to "Calcular otra vez", new_input_path, class: "btn btn-outline-primary w-100" %>
+    <%= link_to "¿Tienes dudas? Pregúntale al asistente", tax_chat_path, class: "btn btn-primary w-100 mb-2" %>
+    <%= link_to "Corregir mis datos (nuevo cálculo)", new_input_path, class: "btn btn-outline-primary w-100" %>
   </div>
 </div>

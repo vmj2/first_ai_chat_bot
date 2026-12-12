@@ -1,0 +1,5 @@
+<% @new_messages.each do |message| %>
+  <%= turbo_stream.append dom_id(@chat, :messages), partial: "chats/message", locals: { message: message } %>
+<% end %>
+<%= turbo_stream.replace dom_id(@chat, :composer), partial: "chats/composer" %>
+<%= turbo_stream.replace dom_id(@chat, :sidebar), partial: "chats/sidebar" %>

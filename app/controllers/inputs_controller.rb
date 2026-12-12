@@ -1,4 +1,11 @@
 class InputsController < ApplicationController
+  def index
+    @reports_by_year = current_user.inputs
+                                   .includes(:outputs)
+                                   .order(created_at: :desc)
+                                   .group_by(&:tax_year)
+  end
+
   def new
     @input = Input.new
   end

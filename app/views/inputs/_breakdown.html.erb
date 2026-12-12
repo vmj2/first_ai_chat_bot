@@ -1,0 +1,7 @@
+<div class="breakdown">
+  <h2>¿De dónde sale?</h2>
+  <p><%= breakdown_sentence(input, output) %></p>
+  <% unless output.breakdown["factor"].to_f.zero? %>
+    <p class="small text-muted mb-0">La rebaja hace que el porcentaje no se aplique a todo tu ingreso, solo a la parte que supera el tramo anterior.</p>
+  <% end %>
+</div>

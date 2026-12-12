@@ -1,6 +1,6 @@
 class Input < ApplicationRecord
   belongs_to :user
-  has_many :chats, dependent: :destroy
+  has_many :chats, dependent: :nullify
   has_many :outputs
 
   validates :annual_taxable_income_clp, :annual_tax_withheld_clp,
