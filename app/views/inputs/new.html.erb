@@ -1,11 +1,25 @@
 <div class="container narrow-page">
+  <%= link_to "← Mis reportes", inputs_path, class: "back-link" %>
+
   <div class="panel">
-    <h1>Calcula tu impuesto anual</h1>
-    <p class="text-muted">Año tributario <%= TaxCalculator::TAX_YEAR %>. Escribe los montos anuales en pesos chilenos, sin puntos ni comas.</p>
+    <h1>Nuevo reporte de impuesto</h1>
+    <p class="text-muted">Año tributario <%= TaxCalculator::TAX_YEAR %>. Ten a mano tu Certificado N°6 de sueldos: te lo envía tu empleador en marzo y trae los dos montos que necesitas.</p>
 
     <%= simple_form_for @input do |f| %>
-      <%= f.input :annual_taxable_income_clp, label: "Ingreso anual (renta imponible)" %>
-      <%= f.input :annual_tax_withheld_clp, label: "Impuesto ya retenido en el año" %>
+      <div data-controller="clp-preview">
+        <%= f.input :annual_taxable_income_clp,
+                    label: "Renta neta anual (tributable)",
+                    hint: "Columna \"Renta total neta pagada\" del Certificado N°6. Sin puntos ni comas.",
+                    input_html: { data: { clp_preview_target: "input", action: "input->clp-preview#update" } } %>
+        <small class="amount-preview" data-clp-preview-target="preview"></small>
+      </div>
+      <div data-controller="clp-preview">
+        <%= f.input :annual_tax_withheld_clp,
+                    label: "Impuesto ya retenido en el año",
+                    hint: "Columna \"Impuesto único retenido\" del Certificado N°6, o la suma de esa línea en tus liquidaciones.",
+                    input_html: { data: { clp_preview_target: "input", action: "input->clp-preview#update" } } %>
+        <small class="amount-preview" data-clp-preview-target="preview"></small>
+      </div>
       <%= f.button :submit, "Calcular", class: "btn btn-primary w-100" %>
     <% end %>
   </div>
