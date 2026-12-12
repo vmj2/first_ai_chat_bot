@@ -12,17 +12,12 @@
     <div class="collapse navbar-collapse" id="navbarMenu">
       <ul class="navbar-nav ms-auto align-items-md-center">
         <% if user_signed_in? %>
-
           <li class="nav-item">
-            <%= link_to "Inicio", root_path, class: "nav-link #{'active' if current_page?(root_path)}" %>
+            <%= link_to "Reportes de impuesto", inputs_path, class: "nav-link #{'active' if controller_name == 'inputs'}" %>
           </li>
 
           <li class="nav-item">
-            <%= link_to "Calcular mi impuesto", new_input_path, class: "nav-link #{'active' if current_page?(new_input_path)}" %>
-          </li>
-
-          <li class="nav-item">
-            <%= link_to tax_chat_path, class: "nav-link #{'active' if current_page?(tax_chat_path)}" do %>
+            <%= link_to tax_chat_path, class: "nav-link #{'active' if controller_name == 'tax_chats'}" do %>
               <i class="fa-solid fa-comments"></i>
               Asistente IA
             <% end %>

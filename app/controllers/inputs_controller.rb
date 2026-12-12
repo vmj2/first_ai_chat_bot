@@ -1,4 +1,11 @@
 class InputsController < ApplicationController
+  def index
+    @reports_by_year = current_user.inputs
+                                   .includes(:outputs, :chats)
+                                   .order(created_at: :desc)
+                                   .group_by(&:tax_year)
+  end
+
   def new
     @input = Input.new
   end
@@ -17,6 +24,9 @@ class InputsController < ApplicationController
   def show
     @input = current_user.inputs.find(params[:id])
     @output = @input.outputs.last
+    @chats = Chat.joins(:input)
+                 .where(inputs: { user_id: current_user.id, tax_year: @input.tax_year })
+                 .order(created_at: :desc)
   end
 
   private

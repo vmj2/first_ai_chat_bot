@@ -1,6 +1,8 @@
 <div class="container narrow-page">
+  <%= link_to "← Mis reportes", inputs_path, class: "back-link" %>
+
   <div class="panel">
-    <h1>Tu estimación <%= @input.tax_year %></h1>
+    <h1>Reporte de impuesto <%= @input.tax_year %></h1>
 
     <% if @output.balance_clp.positive? %>
       <div class="result result-pay">
@@ -18,23 +20,42 @@
       </div>
     <% end %>
 
+    <h2 class="report-section-title">Tus datos</h2>
     <div class="detail-row">
-      <span>Ingreso anual</span>
+      <span>Renta neta anual</span>
       <span><%= clp(@input.annual_taxable_income_clp) %></span>
+    </div>
+    <div class="detail-row">
+      <span>Impuesto ya retenido</span>
+      <span><%= clp(@output.withheld_tax_clp) %></span>
     </div>
     <div class="detail-row">
       <span>Impuesto del año</span>
       <span><%= clp(@output.calculated_tax_clp) %></span>
     </div>
     <div class="detail-row">
-      <span>Impuesto ya retenido</span>
-      <span><%= clp(@output.withheld_tax_clp) %></span>
+      <span>Calculado con</span>
+      <span><%= @output.rules_version %> · <%= @output.created_at.strftime("%d/%m/%Y") %></span>
     </div>
 
     <%= render "breakdown", input: @input, output: @output %>
 
+    <h2 class="report-section-title">Conversaciones de este año</h2>
+    <% if @chats.any? %>
+      <ul class="report-chats">
+        <% @chats.each do |chat| %>
+          <li>
+            <span><%= chat.title.presence || "Consulta tributaria" %></span>
+            <span class="text-muted small"><%= chat.created_at.strftime("%d/%m/%Y") %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-muted">Aún no tienes conversaciones sobre este reporte.</p>
+    <% end %>
+
     <p class="text-muted small mt-3">Es una estimación con la tabla del SII. No reemplaza tu declaración.</p>
     <%= link_to "¿Tienes dudas? Pregúntale al asistente", tax_chat_path, class: "btn btn-primary w-100 mb-2" %>
-    <%= link_to "Calcular otra vez", new_input_path, class: "btn btn-outline-primary w-100" %>
+    <%= link_to "Corregir mis datos (nuevo cálculo)", new_input_path, class: "btn btn-outline-primary w-100" %>
   </div>
 </div>

@@ -1,6 +1,8 @@
 <div class="container narrow-page">
+  <%= link_to "← Mis reportes", inputs_path, class: "back-link" %>
+
   <div class="panel">
-    <h1>Calcula tu impuesto anual</h1>
+    <h1>Nuevo reporte de impuesto</h1>
     <p class="text-muted">Año tributario <%= TaxCalculator::TAX_YEAR %>. Ten a mano tu Certificado N°6 de sueldos: te lo envía tu empleador en marzo y trae los dos montos que necesitas.</p>
 
     <%= simple_form_for @input do |f| %>
