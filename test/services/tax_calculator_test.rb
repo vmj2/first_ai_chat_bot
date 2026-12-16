@@ -38,4 +38,29 @@ class TaxCalculatorTest < ActiveSupport::TestCase
     assert_equal 0, calculator.balance_clp
     assert_equal "none", calculator.result
   end
+
+  test "income in the 13.5 percent bracket" do
+    assert_equal 3_003_077, TaxCalculator.new(50_000_000, 0).calculated_tax_clp
+  end
+
+  test "income in the 23 percent bracket" do
+    assert_equal 6_803_625, TaxCalculator.new(70_000_000, 0).calculated_tax_clp
+  end
+
+  test "income in the 30.4 percent bracket" do
+    assert_equal 12_505_829, TaxCalculator.new(90_000_000, 0).calculated_tax_clp
+  end
+
+  test "income in the 35 percent bracket" do
+    assert_equal 50_539_367, TaxCalculator.new(200_000_000, 0).calculated_tax_clp
+  end
+
+  test "the tax does not jump when the income crosses a bracket limit" do
+    limits = TaxCalculator::BRACKETS.map { |row| row[:up_to] }.first(7)
+    limits.each do |limit|
+      tax_at_limit = TaxCalculator.new(limit, 0).calculated_tax_clp
+      tax_one_peso_above = TaxCalculator.new(limit + 1, 0).calculated_tax_clp
+      assert_in_delta tax_at_limit, tax_one_peso_above, 1
+    end
+  end
 end
