@@ -1,12 +1,20 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["message", "scrollArea"]
+  static targets = ["message", "report", "scrollArea"]
 
   messageTargetConnected(message) {
     if (this.hasScrollAreaTarget && message === this.messageTargets.at(-1)) {
       this.scrollAreaTarget.scrollTop = this.scrollAreaTarget.scrollHeight
     }
+  }
+
+  reportTargetConnected() {
+    requestAnimationFrame(() => {
+      if (this.hasScrollAreaTarget) {
+        this.scrollAreaTarget.scrollTop = this.scrollAreaTarget.scrollHeight
+      }
+    })
   }
 
   submitOnEnter(event) {

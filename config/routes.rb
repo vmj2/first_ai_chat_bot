@@ -14,4 +14,5 @@ Rails.application.routes.draw do
   get "/chat", to: "tax_chats#show", as: :tax_chat
   post "/chat", to: "tax_chats#create"
   get "chats/:id", to: "tax_chats#show", as: :saved_tax_chat
+  post "chats/:id/report", to: "tax_chats#create_report", as: :tax_chat_report
 end
