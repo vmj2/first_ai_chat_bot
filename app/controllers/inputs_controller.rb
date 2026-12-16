@@ -12,9 +12,7 @@ class InputsController < ApplicationController
 
   def create
     @input = current_user.inputs.new(input_params)
-    @input.tax_year = TaxCalculator::TAX_YEAR
-    if @input.save
-      create_output
+    if GenerateTaxReport.call(@input)
       redirect_to input_path(@input)
     else
       render :new, status: :unprocessable_entity

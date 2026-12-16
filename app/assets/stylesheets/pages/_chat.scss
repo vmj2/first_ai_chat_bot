@@ -331,6 +331,39 @@
     text-align: center;
   }
 
+  .chat-report {
+    .message-content {
+      width: 100%;
+    }
+
+    .message-bubble {
+      background-color: #f5f9ff;
+      border-color: #bfdbfe;
+    }
+
+    h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0 0 0.75rem;
+    }
+
+    .chat-report-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .form-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+  }
+
   // Diseño responsive
   @media (max-width: 767px) {
     .chat-sidebar {
