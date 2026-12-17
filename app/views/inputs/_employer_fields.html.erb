@@ -1,0 +1,21 @@
+<h2 class="report-section-title">Empleador <%= number %></h2>
+<div data-controller="clp-preview">
+  <div class="mb-3">
+    <label class="form-label" for="employer_<%= number %>_income">Renta neta anual (tributable)</label>
+    <%= number_field_tag "input[employers][][income]", row && row["income"],
+                         id: "employer_#{number}_income", class: "form-control", min: 0, step: 1,
+                         data: { clp_preview_target: "input", action: "input->clp-preview#update" } %>
+    <div class="form-text">Columna "Renta total neta pagada" del Certificado N°6. Sin puntos ni comas.</div>
+  </div>
+  <small class="amount-preview" data-clp-preview-target="preview"></small>
+</div>
+<div data-controller="clp-preview">
+  <div class="mb-3">
+    <label class="form-label" for="employer_<%= number %>_withheld">Impuesto ya retenido en el año</label>
+    <%= number_field_tag "input[employers][][withheld]", row && row["withheld"],
+                         id: "employer_#{number}_withheld", class: "form-control", min: 0, step: 1,
+                         data: { clp_preview_target: "input", action: "input->clp-preview#update" } %>
+    <div class="form-text">Columna "Impuesto único retenido" del Certificado N°6.</div>
+  </div>
+  <small class="amount-preview" data-clp-preview-target="preview"></small>
+</div>
