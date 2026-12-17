@@ -68,10 +68,10 @@
           <div id="<%= @chat&.persisted? ? dom_id(@chat, :messages) : "chat_messages" %>" role="log" aria-label="Mensajes de la consulta">
             <%= render partial: "chats/message", collection: @messages, as: :message %>
           </div>
+          <%= render "chats/report", chat: @chat, report_input: @report_input %>
 
         </div>
 
-        <!-- Campo de mensaje -->
         <%= render "chats/composer" %>
 
       </main>
