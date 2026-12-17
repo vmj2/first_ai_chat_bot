@@ -38,6 +38,19 @@
       <span><%= @output.rules_version %> · <%= @output.created_at.strftime("%d/%m/%Y") %></span>
     </div>
 
+    <% if @input.employers.size > 1 %>
+      <h2 class="report-section-title">Por empleador</h2>
+      <% @input.employers.each_with_index do |row, index| %>
+        <div class="detail-row">
+          <span>Empleador <%= index + 1 %></span>
+          <span><%= clp(row["income"]) %> · retenido <%= clp(row["withheld"]) %></span>
+        </div>
+      <% end %>
+      <% if @output.balance_clp.positive? %>
+        <p class="small text-muted mt-2">Cada empleador retuvo como si fuera tu único sueldo. Al sumar las rentas subes de tramo, y esa diferencia se paga en la declaración anual.</p>
+      <% end %>
+    <% end %>
+
     <%= render "breakdown", input: @input, output: @output %>
 
     <p class="text-muted small mt-3">Es una estimación con la tabla del SII. No reemplaza tu declaración.</p>

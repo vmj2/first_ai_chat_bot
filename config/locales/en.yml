@@ -29,3 +29,9 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    attributes:
+      input:
+        annual_taxable_income_clp: "La renta neta anual"
+        annual_tax_withheld_clp: "El impuesto retenido"
+        
