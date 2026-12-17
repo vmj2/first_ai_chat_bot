@@ -17,7 +17,7 @@
       <%= render "employer_fields", number: 1, row: @input.employers[0] %>
 
       <details class="mb-3" <%= "open" if @input.employers.size > 1 %>>
-        <summary>Tuve más de un empleador en el año</summary>
+        <summary class="btn btn-outline-primary w-100 mb-3">+ Agregar otro empleador</summary>
         <% (2..Input::MAX_EMPLOYERS).each do |number| %>
           <%= render "employer_fields", number: number, row: @input.employers[number - 1] %>
         <% end %>
