@@ -1,13 +1,18 @@
 class InputsController < ApplicationController
+  def index
+    @reports_by_year = current_user.inputs
+                                   .includes(:outputs)
+                                   .order(created_at: :desc)
+                                   .group_by(&:tax_year)
+  end
+
   def new
     @input = Input.new
   end
 
   def create
     @input = current_user.inputs.new(input_params)
-    @input.tax_year = TaxCalculator::TAX_YEAR
-    if @input.save
-      create_output
+    if GenerateTaxReport.call(@input)
       redirect_to input_path(@input)
     else
       render :new, status: :unprocessable_entity
@@ -22,7 +27,7 @@ class InputsController < ApplicationController
   private
 
   def input_params
-    params.require(:input).permit(:annual_taxable_income_clp, :annual_tax_withheld_clp)
+    params.require(:input).permit(employers: [:income, :withheld])
   end
 
   def create_output

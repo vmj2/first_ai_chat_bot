@@ -2,7 +2,7 @@
   <div class="container">
     <%= link_to root_path, class: "navbar-brand" do %>
       <%= image_tag "logo.svg", alt: "", class: "brand-logo" %>
-      Asistente Fiscal IA
+      Asistente Tributario
     <% end %>
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu" aria-controls="navbarMenu" aria-expanded="false" aria-label="Abrir menú">
@@ -12,12 +12,35 @@
     <div class="collapse navbar-collapse" id="navbarMenu">
       <ul class="navbar-nav ms-auto align-items-md-center">
         <% if user_signed_in? %>
-          <li class="nav-item"><%= link_to "Calcular mi impuesto", new_input_path, class: "nav-link" %></li>
-          <li class="nav-item"><span class="navbar-text"><%= current_user.email %></span></li>
-          <li class="nav-item"><%= button_to "Cerrar sesión", destroy_user_session_path, method: :delete, class: "btn btn-outline-primary btn-sm" %></li>
+          <li class="nav-item">
+            <%= link_to "Reportes de impuesto", inputs_path, class: "nav-link #{'active' if controller_name == 'inputs'}" %>
+          </li>
+
+          <li class="nav-item">
+            <%= link_to tax_chat_path, class: "nav-link #{'active' if controller_name == 'tax_chats'}" do %>
+              <i class="fa-solid fa-comments"></i>
+              Asistente IA
+            <% end %>
+          </li>
+
+          <li class="nav-item">
+            <span class="navbar-text"><%= current_user.email %></span>
+          </li>
+
+          <li class="nav-item">
+            <%= button_to "Cerrar sesión", destroy_user_session_path, method: :delete, class: "btn btn-outline-primary btn-sm" %>
+          </li>
+
         <% else %>
-          <li class="nav-item"><%= link_to "Iniciar sesión", new_user_session_path, class: "nav-link" %></li>
-          <li class="nav-item"><%= link_to "Crear cuenta", new_user_registration_path, class: "btn btn-primary btn-sm" %></li>
+
+          <li class="nav-item">
+            <%= link_to "Iniciar sesión", new_user_session_path, class: "nav-link" %>
+          </li>
+
+          <li class="nav-item">
+            <%= link_to "Crear cuenta", new_user_registration_path, class: "btn btn-primary btn-sm" %>
+          </li>
+
         <% end %>
       </ul>
     </div>

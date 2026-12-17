@@ -1,0 +1,82 @@
+<% turbo_exempts_page_from_cache %>
+
+<%= turbo_frame_tag "fiscal_chat", data: { turbo_action: "advance" } do %>
+  <div class="fiscal-chat">
+
+    <div class="chat-layout">
+
+      <!-- Barra lateral -->
+      <%= render "chats/sidebar" %>
+
+      <!-- Ventana principal -->
+      <main class="chat-main" data-controller="chat">
+
+        <div class="chat-header">
+
+          <div class="assistant-avatar">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+
+          <div class="assistant-info">
+            <h1>Asistente Fiscal IA</h1>
+            <p>Operación Renta · Chile 2026</p>
+          </div>
+
+        </div>
+
+        <!-- Mensajes -->
+        <div class="chat-messages" data-chat-target="scrollArea">
+
+          <% if @messages.empty? %>
+
+            <div class="chat-welcome">
+
+              <div class="welcome-icon">
+                <i class="fa-solid fa-robot"></i>
+              </div>
+
+              <h2>¿En qué puedo ayudarte?</h2>
+
+              <p>
+                Estoy aquí para ayudarte a entender tus impuestos
+                y estimar tu Impuesto Global Complementario.
+              </p>
+
+            </div>
+
+          <% end %>
+
+          <!-- Mensaje inicial del asistente -->
+          <div class="message message-assistant">
+
+            <div class="message-avatar">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+
+            <div class="message-content">
+              <span class="message-author">Asistente Fiscal IA</span>
+
+              <div class="message-bubble">
+                ¡Hola! Puedo ayudarte a estimar tu impuesto anual.
+                Para comenzar, cuéntame cuáles fueron tus ingresos
+                durante el año.
+              </div>
+            </div>
+
+          </div>
+
+          <div id="<%= @chat&.persisted? ? dom_id(@chat, :messages) : "chat_messages" %>" role="log" aria-label="Mensajes de la consulta">
+            <%= render partial: "chats/message", collection: @messages, as: :message %>
+          </div>
+          <%= render "chats/report", chat: @chat, report_input: @report_input %>
+
+        </div>
+
+        <%= render "chats/composer" %>
+
+      </main>
+
+    </div>
+
+  </div>
+<% end %>

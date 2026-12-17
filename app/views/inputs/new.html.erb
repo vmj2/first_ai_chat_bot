@@ -1,11 +1,28 @@
 <div class="container narrow-page">
+  <%= link_to "← Mis reportes", inputs_path, class: "back-link" %>
+
   <div class="panel">
-    <h1>Calcula tu impuesto anual</h1>
-    <p class="text-muted">Año tributario <%= TaxCalculator::TAX_YEAR %>. Escribe los montos anuales en pesos chilenos, sin puntos ni comas.</p>
+    <h1>Nuevo reporte de impuesto</h1>
+    <p class="text-muted">Año tributario <%= TaxCalculator::TAX_YEAR %>. Ten a mano tu Certificado N°6 de sueldos: te lo envía cada empleador en marzo y trae los dos montos que necesitas.</p>
+
+    <% if @input.errors.any? %>
+      <div class="alert alert-danger">
+        <% @input.errors.full_messages.each do |message| %>
+          <div><%= message %></div>
+        <% end %>
+      </div>
+    <% end %>
 
     <%= simple_form_for @input do |f| %>
-      <%= f.input :annual_taxable_income_clp, label: "Ingreso anual (renta imponible)" %>
-      <%= f.input :annual_tax_withheld_clp, label: "Impuesto ya retenido en el año" %>
+      <%= render "employer_fields", number: 1, row: @input.employers[0] %>
+
+      <details class="mb-3" <%= "open" if @input.employers.size > 1 %>>
+        <summary class="btn btn-outline-primary w-100 mb-3">+ Agregar otro empleador</summary>
+        <% (2..Input::MAX_EMPLOYERS).each do |number| %>
+          <%= render "employer_fields", number: number, row: @input.employers[number - 1] %>
+        <% end %>
+      </details>
+
       <%= f.button :submit, "Calcular", class: "btn btn-primary w-100" %>
     <% end %>
   </div>

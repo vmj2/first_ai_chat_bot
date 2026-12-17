@@ -10,16 +10,19 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_013254) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_023000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   create_table "chats", force: :cascade do |t|
-    t.bigint "input_id", null: false
+    t.bigint "input_id"
     t.string "title"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.jsonb "report_draft", default: {}, null: false
     t.index ["input_id"], name: "index_chats_on_input_id"
+    t.index ["user_id"], name: "index_chats_on_user_id"
   end
 
   create_table "inputs", force: :cascade do |t|
@@ -73,6 +76,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_013254) do
   end
 
   add_foreign_key "chats", "inputs"
+  add_foreign_key "chats", "users"
   add_foreign_key "inputs", "users"
   add_foreign_key "messages", "chats"
   add_foreign_key "outputs", "chats"

@@ -1,18 +1,18 @@
 Rails.application.routes.draw do
   devise_for :users
+
+  authenticated :user do
+    root to: "tax_chats#show", as: :authenticated_root
+  end
   root to: "pages#home"
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # Defines the root path route ("/")
-  # root "posts#index"
-
-  resources :inputs, only: [:new, :create, :show]
+  resources :inputs, path: "reportes", only: [:index, :new, :create, :show]
+  get "/chat", to: "tax_chats#show", as: :tax_chat
+  post "/chat", to: "tax_chats#create"
+  get "chats/:id", to: "tax_chats#show", as: :saved_tax_chat
+  post "chats/:id/report", to: "tax_chats#create_report", as: :tax_chat_report
 end

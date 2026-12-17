@@ -18,3 +18,34 @@
 .navbar-app .nav-item {
   margin: 4px 0 4px 12px;
 }
+
+.navbar-app .nav-link {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.navbar-app .nav-link:hover,
+.navbar-app .nav-link.active {
+  background-color: rgba(var(--bs-primary-rgb), 0.08);
+  color: var(--bs-primary);
+}
+
+.navbar-app .nav-link.active {
+  font-weight: 600;
+}
+
+.navbar-app .nav-link i {
+  margin-right: 4px;
+}
+
+.navbar-app .navbar-text {
+  font-size: 14px;
+}
+
+@media (max-width: 767.98px) {
+  .navbar-app .nav-item {
+    margin: 4px 0;
+  }
+}
