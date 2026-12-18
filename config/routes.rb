@@ -12,6 +12,7 @@ Rails.application.routes.draw do
 
   resources :inputs, path: "reportes", only: [:index, :new, :create, :show]
   get "/chat", to: "tax_chats#show", as: :tax_chat
+  post "/chat/projection", to: "projections#create", as: :chat_projection
   post "/chat", to: "tax_chats#create"
   get "chats/:id", to: "tax_chats#show", as: :saved_tax_chat
   post "chats/:id/report", to: "tax_chats#create_report", as: :tax_chat_report

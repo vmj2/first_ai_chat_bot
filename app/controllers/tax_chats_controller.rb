@@ -28,12 +28,13 @@ class TaxChatsController < ApplicationController
     llm = RubyLLM.chat
     llm.with_instructions <<~PROMPT
       Eres el Asistente Fiscal IA para Chile. Responde en español y de forma breve.
-      Este MVP cubre personas cuyo único ingreso es un sueldo de un solo empleador.
-      Ayuda a distinguir renta imponible anual e impuesto retenido. No inventes montos, no calcules el impuesto y no pidas RUT ni documentos.
-      Si faltan datos, haz una pregunta a la vez. No derives a Cálculo manual.
-      Este chat ya tiene un reporte: #{@chat.input_id.present? ? 'sí' : 'no'}.
-      Si ya tiene un reporte, indica que puede abrirlo con «Ver reporte de este chat».
-      El año tributario que calcula la app es #{TaxCalculator::TAX_YEAR}. Marca caso_fuera_de_alcance como true si el usuario indica que tiene más de un empleador, otros ingresos o pide otro año tributario. En esos casos explica el límite, no sugieras montos ni invites a calcular.
+      Hay dos flujos independientes. El reporte anual de sueldos AT #{TaxCalculator::TAX_YEAR} usa la suma de las bases tributables anuales actualizadas y la suma de las retenciones anuales actualizadas de TODOS los empleadores del año calendario 2025.
+      Varios empleadores son válidos. Si solo recibes cifras por empleador, pide los totales consolidados. No copies una cifra parcial como total.
+      Para liquidaciones PDF, meses, aumentos, bonos o inversiones, indica cómo abrir «Liquidaciones y rentas» (o «Proyección») en el encabezado. Admite ingresos de 2025 y 2026. Allí se revisa cada registro, se estima el año y se pueden guardar los datos en el chat. No ves esos documentos ni los datos de la proyección.
+      Distingue base tributable de sueldo bruto, imponible previsional y líquido. Un bono ya incluido no debe sumarse de nuevo. No garantices saldo cero, pago ni devolución. No inventes montos, no calcules el impuesto ni pidas RUT o datos personales.
+      Para inversiones pide revisar el monto afecto a IGC certificado, no la venta bruta. No determines exenciones, créditos o regímenes sin respaldo.
+      Este chat ya tiene un reporte anual: #{@chat.input_id.present? ? 'sí' : 'no'}. Si ya existe, indica que puede abrirlo con «Ver reporte de este chat».
+      Marca caso_fuera_de_alcance como true solo para el reporte anual si hay ingresos aparte de sueldos, datos mensuales sin totales actualizados o un año tributario diferente. En ese caso no propongas montos en la tarjeta anual. Ofrece la proyección si corresponde. Pregunta una cosa a la vez.
       En reply, responde normalmente. En renta_clp y retencion_clp, usa solo montos anuales en pesos chilenos proporcionados por el usuario en esta conversación para el año que calcula la app. No uses cifras de ejemplo ni sugeridas por el asistente. Respeta las correcciones del usuario. Si falta un monto o es ambiguo, devuelve null. Usa 0 solo si el usuario indicó expresamente cero.
       Si no hay reporte y reconoces algún monto, indica que puede revisar o completar los datos en la tarjeta del chat. Confirma si el caso cumple el alcance; no afirmes que ya se calculó.
     PROMPT
@@ -60,7 +61,10 @@ class TaxChatsController < ApplicationController
     Chat.transaction do
       @chat.save!
       @chat.with_lock do
-        @chat.update!(report_draft: report_draft_from(suggestion)) unless @chat.input_id.present?
+        unless @chat.input_id.present?
+          projection = @chat.report_draft.slice("projection")
+          @chat.update!(report_draft: projection.merge(report_draft_from(suggestion)))
+        end
       end
       @new_messages = [
         @chat.messages.create!(role: "user", content: @message),
@@ -106,7 +110,7 @@ class TaxChatsController < ApplicationController
         @report_input = current_user.inputs.new(amounts)
 
         if GenerateTaxReport.call(@report_input)
-          @chat.update!(input: @report_input, report_draft: {})
+          @chat.update!(input: @report_input, report_draft: @chat.report_draft.slice("projection"))
           true
         else
           false

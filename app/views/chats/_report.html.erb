@@ -1,5 +1,5 @@
 <% if chat&.persisted? %>
-  <% draft = chat.report_draft %>
+  <% draft = chat.report_draft.except("projection") %>
   <div id="<%= dom_id(chat, :report) %>">
     <% if chat.input_id.present? || draft.present? || report_input&.errors&.any? %>
       <section class="message message-assistant chat-report" data-chat-target="report" aria-label="Reporte del chat">
@@ -12,11 +12,11 @@
               <%= link_to "Ver reporte de este chat", input_path(chat.input_id),
                           class: "btn btn-primary", data: { turbo_frame: "_top" } %>
             <% elsif draft["out_of_scope"] %>
-              <h2>Este caso no se puede calcular en el chat</h2>
-              <p class="mb-0">Por ahora el cálculo cubre solo el sueldo de un empleador como único ingreso, para el año tributario <%= TaxCalculator::TAX_YEAR %>.</p>
+              <h2>Usa la proyección de renta</h2>
+              <p class="mb-0">El reporte anual de sueldos usa totales de 2025. Para liquidaciones de 2025 o 2026, bonos y rentas de inversiones, abre la proyección en el encabezado del chat.</p>
             <% else %>
               <h2>Confirma los datos del reporte</h2>
-              <p>Año tributario <%= TaxCalculator::TAX_YEAR %>. Revisa o completa los montos en pesos. Confirma solo si tu único ingreso fue el sueldo de un empleador.</p>
+              <p>Año tributario <%= TaxCalculator::TAX_YEAR %>. Revisa o completa los montos en pesos. Suma los totales actualizados de todos tus empleadores. Confirma solo si tus ingresos fueron exclusivamente sueldos.</p>
 
               <% if report_input&.errors&.any? %>
                 <p class="text-danger" role="alert"><%= report_input.errors.full_messages.to_sentence %></p>

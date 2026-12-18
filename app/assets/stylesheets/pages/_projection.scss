@@ -1,0 +1,102 @@
+.fiscal-chat .chat-header { flex-wrap: wrap; }
+
+.pf {
+  margin-left: auto;
+  color: #14243d;
+  font-size: 14px;
+  line-height: 1.45;
+
+  [hidden] { display: none !important; }
+  button, select, input {
+    border-radius: 9px;
+    border: 1px solid #c6d4e3;
+    padding: 10px 12px;
+    font: inherit;
+    color: inherit;
+    background: white;
+  }
+  button { cursor: pointer; font-weight: 600; }
+  button:hover { background: #edf4ff; }
+  button:disabled { cursor: default; opacity: .56; }
+  :focus-visible { outline: 3px solid #8cb8fb; outline-offset: 2px; }
+  .pf-launch { color: #104fb2; border-color: #cbdef8; background: #f2f7ff; }
+  .pf-launch i { margin-right: 5px; }
+  dialog {
+    width: min(940px, 96vw);
+    max-width: none;
+    max-height: 92dvh;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    color: inherit;
+    overscroll-behavior: contain;
+    box-shadow: 0 24px 90px rgba(10,30,60,.25);
+  }
+  dialog::backdrop { background: rgba(10,27,48,.5); }
+  header, .pf-row, .pf-line, .pf-record, .pf-save { display: flex; gap: 12px; align-items: center; }
+  header {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: white;
+    padding: 18px 26px;
+    justify-content: space-between;
+    border-bottom: 1px solid #e1e9f1;
+  }
+  h2, h3 { font-size: 22px; font-weight: 700; margin: 0; }
+  h3 { font-size: 16px; margin: 8px 0; }
+  small { font-size: 11px; font-weight: 700; letter-spacing: .09em; }
+  header small { color: #1758b2; }
+  .pf-close { font-size: 26px; padding: 0 10px; border: none; }
+  .pf-body { padding: 18px 26px; }
+  .pf-row > * { flex: 1; min-width: 0; }
+  .pf-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 26px; margin: 14px 0; }
+  .pf-grid > *, .pf-output { min-width: 0; }
+  label { display: block; margin-bottom: 11px; font-weight: 600; }
+  select, input { display: block; margin-top: 4px; width: 100%; font-weight: 400; }
+  .pf-check { display: flex; gap: 9px; align-items: center; margin: 10px 0; font-weight: 500; }
+  input[type=checkbox] { width: 17px; height: 17px; flex-shrink: 0; margin: 0; }
+  .pf-file {
+    position: relative;
+    padding: 16px;
+    text-align: center;
+    border: 1px dashed #6096da;
+    border-radius: 10px;
+    background: #f5f9ff;
+    color: #1152ae;
+    margin-bottom: 6px;
+  }
+  .pf-file:focus-within { outline: 3px solid #95bdf6; }
+  .pf-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; height: 100%; }
+  p, .pf-help { display: block; margin: 6px 0 12px; font-size: 13px; font-weight: 400; color: #485d73; }
+  .pf-error, [data-ui=feedback] { color: #97411c; font-weight: 600; }
+  .pf-primary { background: #125ac3; color: white; border-color: transparent; }
+  .pf-primary:hover { background: #104992; }
+  [data-ui=result] { border-radius: 14px; background: #102e4f; color: white; padding: 18px; }
+  [data-ui=result] p { color: #d5e7f9; margin: 9px 0 0; }
+  .pf-balance { display: block; font-size: 28px; margin-bottom: 9px; }
+  .pf-line, .pf-record { justify-content: space-between; padding: 5px 0; font-size: 13px; }
+  .pf-line b, td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  [data-ui=records] { margin: 16px 0; }
+  .pf-record { border-bottom: 1px solid #e1e9f1; gap: 4px; }
+  .pf-record span { flex: 1; }
+  .pf-record button { border: 0; color: #1556af; padding: 6px; }
+  summary { font-weight: 600; color: #1556af; cursor: pointer; }
+  .pf-table { overflow-x: auto; }
+  table { width: 100%; margin-top: 8px; font-size: 12px; text-align: right; }
+  td, th { padding: 5px 3px; }
+  tr:nth-child(even) { background: #f2f6fa; }
+  .pf-save { justify-content: space-between; margin-top: 14px; padding-top: 14px; border-top: 1px solid #d9e4ef; }
+  .pf-save p { flex: 1; margin: 0; }
+
+  @media (max-width: 760px) {
+    margin-left: 0;
+    .pf-body, header { padding: 14px; }
+    .pf-grid { grid-template-columns: 1fr; gap: 10px; }
+    .pf-save { flex-direction: column; align-items: stretch; }
+    .pf-line { flex-wrap: wrap; gap: 4px; }
+    select, input { font-size: 16px; padding: 9px 5px; }
+    .pf-body > .pf-row { display: block; }
+  }
+}
