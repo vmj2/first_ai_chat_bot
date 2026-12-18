@@ -1,6 +1,6 @@
-# Prevent demo seeds from running in production
-if Rails.env.production?
-  puts "Demo seeds are disabled in production."
+# Demo seeds run in production only when DEMO_SEEDS=true
+if Rails.env.production? && ENV["DEMO_SEEDS"] != "true"
+  puts "Demo seeds are off in production. Run with DEMO_SEEDS=true to load them."
   return
 end
 
