@@ -4,3 +4,4 @@
 <%= turbo_stream.replace dom_id(@chat, :report), partial: "chats/report", locals: { chat: @chat, report_input: nil } %>
 <%= turbo_stream.replace dom_id(@chat, :composer), partial: "chats/composer" %>
 <%= turbo_stream.replace dom_id(@chat, :sidebar), partial: "chats/sidebar" %>
+<%= turbo_stream.replace "chat_references", partial: "chats/references" %>

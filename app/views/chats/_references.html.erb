@@ -1,0 +1,17 @@
+<div id="chat_references" class="chat-references">
+  <% if @available_reports.any? %>
+    <details>
+      <summary><i class="fa-regular fa-copy" aria-hidden="true"></i> Usar reporte</summary>
+      <div class="chat-source-list">
+        <strong>Continuar desde un reporte</strong>
+        <p>Crearás una versión nueva. El original se conserva.</p>
+        <% @available_reports.each do |item| %>
+          <button type="button" data-action="chat#reply" data-reply="Usar reporte #<%= item.id %>">
+            <span>Reporte #<%= item.id %> · AT <%= item.tax_year %></span>
+            <small><%= item.created_at.in_time_zone("America/Santiago").strftime("%d/%m/%Y · %H:%M") %></small>
+          </button>
+        <% end %>
+      </div>
+    </details>
+  <% end %>
+</div>

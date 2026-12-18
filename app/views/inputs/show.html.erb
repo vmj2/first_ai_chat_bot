@@ -1,47 +1,80 @@
-<div class="container narrow-page">
-  <%= link_to "← Mis reportes", inputs_path, class: "back-link" %>
-
-  <div class="panel">
-    <h1>Reporte de impuesto <%= @input.tax_year %></h1>
-
-    <% if @output.balance_clp.positive? %>
-      <div class="result result-pay">
-        <span class="result-label">Pagarías</span>
-        <span class="result-amount"><%= clp(@output.balance_clp) %></span>
-      </div>
-    <% elsif @output.balance_clp.negative? %>
-      <div class="result result-refund">
-        <span class="result-label">Te devolverían</span>
-        <span class="result-amount"><%= clp(@output.balance_clp.abs) %></span>
-      </div>
-    <% else %>
-      <div class="result result-none">
-        <span class="result-label">No pagarías ni te devolverían nada</span>
-      </div>
-    <% end %>
-
-    <h2 class="report-section-title">Tus datos</h2>
-    <div class="detail-row">
-      <span>Renta neta anual</span>
-      <span><%= clp(@input.annual_taxable_income_clp) %></span>
-    </div>
-    <div class="detail-row">
-      <span>Impuesto ya retenido</span>
-      <span><%= clp(@output.withheld_tax_clp) %></span>
-    </div>
-    <div class="detail-row">
-      <span>Impuesto del año</span>
-      <span><%= clp(@output.calculated_tax_clp) %></span>
-    </div>
-    <div class="detail-row">
-      <span>Calculado con</span>
-      <span><%= @output.rules_version %> · <%= @output.created_at.strftime("%d/%m/%Y") %></span>
-    </div>
-
-    <%= render "breakdown", input: @input, output: @output %>
-
-    <p class="text-muted small mt-3">Es una estimación con la tabla del SII. No reemplaza tu declaración.</p>
-    <%= link_to "¿Tienes dudas? Pregúntale al asistente", tax_chat_path, class: "btn btn-primary w-100 mb-2" %>
-    <%= link_to "Corregir mis datos (nuevo cálculo)", new_input_path, class: "btn btn-outline-primary w-100" %>
+<% content_for :title, "Reporte ##{@input.id} · AT #{@input.tax_year}" %>
+<% snapshot = @output&.inputs_snapshot || {} %>
+<% scenario = snapshot["scenario"] || {} %>
+<% totals = snapshot["totals"] || {} %>
+<% assumptions = Array(snapshot["assumptions"]) %>
+<main class="container reports-page report-detail" data-controller="print">
+  <div class="version-toolbar d-print-none">
+    <%= link_to "← Mis reportes", inputs_path, class: "back-link" %>
+    <%= render "version_actions", input: @input, detail: true %>
   </div>
-</div>
+  <article class="panel report-sheet">
+    <header class="sheet-heading">
+      <div>
+        <span class="sheet-brand">Asistente Tributario · Chile</span>
+        <h1>Reporte de impuesto #<%= @input.id %></h1>
+        <span><%= scenario.present? ? "Proyección" : "Cálculo anual" %>
+          <% if snapshot["source_id"].present? %> · Basado en el reporte #<%= snapshot["source_id"] %><% end %>
+        </span>
+      </div>
+      <div>
+        <strong>Año tributario <%= @input.tax_year %></strong>
+        <span>Ingresos de <%= scenario["year"] || @input.tax_year.to_i - 1 %></span>
+        <time datetime="<%= @input.created_at.iso8601 %>"><%= @input.created_at.in_time_zone("America/Santiago").strftime("%d/%m/%Y · %H:%M") %></time>
+      </div>
+    </header>
+
+    <% if @output %>
+      <% amount = @output.balance_clp %>
+      <% annual_base = totals["adjusted"] || snapshot["income"] || @input.annual_taxable_income_clp %>
+      <section class="sheet-summary" aria-label="Resultado anual en pesos chilenos">
+        <div class="sheet-balance">
+          <span>Saldo estimado</span>
+          <strong class="<%= result_class(@output) %>"><%= clp(amount.abs) %></strong>
+          <span><%= result_label(@output) %></span>
+        </div>
+        <dl class="sheet-figures">
+          <div><dt>Base anual actualizada</dt><dd><%= clp(annual_base) %></dd></div>
+          <div><dt>Impuesto anual</dt><dd><%= clp(@output.calculated_tax_clp) %></dd></div>
+          <div>
+            <dt><%= scenario.present? ? "Retenciones y créditos actualizados" : "Impuesto anual retenido" %></dt>
+            <dd><%= clp(@output.withheld_tax_clp) %></dd>
+          </div>
+        </dl>
+      </section>
+      <div class="sheet-method">
+        <% calculation = @output.breakdown || {} %>
+        <% if calculation["factor"] && calculation["deduction"] %>
+          <p>
+            <strong>Cálculo del impuesto</strong>
+            <%= clp(annual_base) %> × <%= percent(calculation["factor"].to_f) %>
+            − <%= clp(calculation["deduction"].to_f) %> de rebaja
+            ≈ <%= clp(@output.calculated_tax_clp) %>
+          </p>
+        <% end %>
+        <p>Al impuesto anual se le restan las retenciones y los créditos aplicables para estimar el saldo.</p>
+        <p><%= @output.rules_version %> · Montos en pesos chilenos (CLP).</p>
+      </div>
+
+      <% if scenario.present? %>
+        <%= render "projection_details", scenario: scenario, totals: totals %>
+      <% end %>
+
+      <section class="sheet-assumptions">
+        <h2 class="report-section-title">Supuestos del cálculo</h2>
+        <p>Esta estimación es orientativa. Verifica tu declaración y los montos definitivos con el SII.</p>
+        <% if assumptions.any? %>
+          <ul>
+            <% assumptions.each do |assumption| %>
+              <li><%= assumption %></li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p>Esta versión no tiene supuestos registrados.</p>
+        <% end %>
+      </section>
+    <% else %>
+      <p class="mt-4">Este reporte no tiene un resultado guardado.</p>
+    <% end %>
+  </article>
+</main>

@@ -28,7 +28,7 @@ function el(tag, text, className) {
 }
 
 export default class extends Controller {
-  static values = { url: String, chat: String, saved: Object }
+  static values = { url: String }
 
   connect() {
     this.ui = Object.fromEntries([...this.element.querySelectorAll("[data-ui]")].map(n => [n.dataset.ui, n]))
@@ -38,8 +38,7 @@ export default class extends Controller {
     for (const select of [u.month, u.start, u.end]) {
       select.replaceChildren(...MONTHS.map((name, i) => new Option(name, i + 1)))
     }
-    const saved = this.savedValue
-    this.scenario = saved.rows ? saved : { year: 2026, rows: [], periods: {}, project: true, onlyInterest: false, version: 0 }
+    this.scenario = { year: 2026, rows: [], periods: {}, project: true, onlyInterest: false, version: 0 }
     u.year.value = this.scenario.year
     u.project.checked = this.scenario.project
     u.onlyInterest.checked = this.scenario.onlyInterest
@@ -215,8 +214,7 @@ export default class extends Controller {
     const s = estimate(this.scenario)
     const empty = !rows.length
     u.detail.hidden = empty
-    u.launch.textContent = empty ? "Liquidaciones y rentas" : "Proyección " + year + " · " + clp(s.adjusted)
-    u.save.textContent = empty && this.scenario.version ? "Quitar proyección guardada" : "Guardar en el chat"
+    u.launch.textContent = "Proyectar renta"
     u.exemption.textContent = "Umbral de 20 UTM: " + clp(s.threshold) + ". Si se supera, se considera todo el interés."
     u.result.replaceChildren()
     u.records.replaceChildren()
@@ -288,14 +286,13 @@ export default class extends Controller {
       const response = await fetch(this.urlValue, {
         method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json",
           "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content },
-        body: JSON.stringify({ chat_id: this.chatValue, projection: this.scenario })
+        body: JSON.stringify({ projection: this.scenario })
       })
-      if (!response.ok) throw new Error(String(response.status))
       const result = await response.json()
+      if (!response.ok) throw new Error(result.error || "No se pudo guardar.")
       window.location.assign(result.url)
     } catch (error) {
-      this.ui.notice.textContent = error.message === "409" ?
-        "Otra pestaña cambió los datos. Vuelve a abrir el chat antes de guardar." : "No se pudo guardar. Revisa tu sesión y vuelve a intentarlo."
+      this.ui.notice.textContent = error instanceof SyntaxError ? "Revisa tu sesión e inténtalo de nuevo." : error.message
     } finally {
       this.saving = false
       this.ui.dialog.inert = false

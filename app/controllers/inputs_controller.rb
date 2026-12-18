@@ -1,8 +1,10 @@
 class InputsController < ApplicationController
+  before_action :no_store
+
   def index
     @reports_by_year = current_user.inputs
                                    .includes(:outputs)
-                                   .order(created_at: :desc)
+                                   .order(created_at: :desc, id: :desc)
                                    .group_by(&:tax_year)
   end
 
@@ -11,12 +13,20 @@ class InputsController < ApplicationController
   end
 
   def create
+    if request.media_type == "application/json" && request.request_parameters.key?("projection")
+      data = request.request_parameters.fetch("projection")
+      input = ProjectionReport.call(user: current_user, data: data)
+      return render json: { url: input_path(input) }, status: :created
+    end
+
     @input = current_user.inputs.new(input_params)
     if GenerateTaxReport.call(@input)
       redirect_to input_path(@input)
     else
       render :new, status: :unprocessable_entity
     end
+  rescue ProjectionReport::Invalid => error
+    render json: { error: error.message }, status: :unprocessable_entity
   end
 
   def show
@@ -24,21 +34,15 @@ class InputsController < ApplicationController
     @output = @input.outputs.last
   end
 
+  def destroy
+    input = current_user.inputs.find(params[:id])
+    input.with_lock { input.destroy! }
+    redirect_to inputs_path, status: :see_other, notice: "Se eliminó el reporte ##{input.id}."
+  end
+
   private
 
   def input_params
     params.require(:input).permit(:annual_taxable_income_clp, :annual_tax_withheld_clp)
-  end
-
-  def create_output
-    calculator = TaxCalculator.new(@input.annual_taxable_income_clp, @input.annual_tax_withheld_clp)
-    @input.outputs.create!(
-      tax_year: @input.tax_year,
-      rules_version: TaxCalculator::RULES_VERSION,
-      calculated_tax_clp: calculator.calculated_tax_clp,
-      withheld_tax_clp: @input.annual_tax_withheld_clp,
-      inputs_snapshot: { income: @input.annual_taxable_income_clp, withheld: @input.annual_tax_withheld_clp },
-      breakdown: { factor: calculator.bracket[:factor], deduction: calculator.bracket[:deduction] }
-    )
   end
 end

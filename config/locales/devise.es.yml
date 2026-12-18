@@ -1,0 +1,47 @@
+es:
+  devise:
+    failure:
+      already_authenticated: "Ya iniciaste sesión."
+      inactive: "Tu cuenta aún no está activa."
+      invalid: "El correo o la contraseña son incorrectos."
+      locked: "Tu cuenta está bloqueada."
+      last_attempt: "Te queda un intento antes de que se bloquee la cuenta."
+      not_found_in_database: "El correo o la contraseña son incorrectos."
+      timeout: "Tu sesión venció. Vuelve a iniciar sesión."
+      unauthenticated: "Inicia sesión o crea una cuenta para continuar."
+      unconfirmed: "Confirma tu correo antes de continuar."
+    sessions:
+      signed_in: "Iniciaste sesión correctamente."
+      signed_out: "Cerraste la sesión."
+      already_signed_out: "La sesión ya estaba cerrada."
+    registrations:
+      signed_up: "Tu cuenta está lista."
+      signed_up_but_inactive: "Tu cuenta se creó, pero está inactiva."
+      signed_up_but_locked: "Tu cuenta se creó, pero está bloqueada."
+      signed_up_but_unconfirmed: "Revisa tu correo para confirmar la cuenta."
+      destroyed: "Tu cuenta se eliminó correctamente."
+      updated: "Actualizaste tus datos."
+      updated_but_not_signed_in: "Actualizaste tus datos. Vuelve a iniciar sesión."
+      update_needs_confirmation: "Revisa tu correo para confirmar la nueva dirección."
+    passwords:
+      send_instructions: "Recibirás instrucciones para restablecer tu contraseña."
+      send_paranoid_instructions: "Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña."
+      updated: "Cambiaste tu contraseña e iniciaste sesión."
+      updated_not_active: "Actualizaste tu contraseña."
+      no_token: "Usa el enlace del correo de recuperación."
+  errors:
+    messages:
+      not_saved:
+        one: "Hay un error que debes corregir."
+        other: "Hay %{count} errores que debes corregir."
+      blank: "no puede quedar en blanco"
+      invalid: "no es válido"
+      taken: "ya está en uso"
+      confirmation: "no coincide"
+      too_short: "debe tener al menos %{count} caracteres"
+  activerecord:
+    attributes:
+      user:
+        email: "Correo"
+        password: "Contraseña"
+        password_confirmation: "Confirmación de contraseña"

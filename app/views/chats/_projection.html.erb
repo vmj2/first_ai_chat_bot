@@ -1,9 +1,7 @@
-<div class="pf" data-controller="projection" data-projection-url-value="<%= chat_projection_path %>"
-     data-projection-chat-value="<%= @chat&.id %>"
-     data-projection-saved-value="<%= (@chat&.report_draft&.dig("projection") || {}).to_json %>">
+<div class="pf" data-controller="projection" data-projection-url-value="<%= inputs_path %>">
   <button type="button" class="pf-launch" data-action="projection#open" aria-haspopup="dialog">
     <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
-    <span data-ui="launch">Liquidaciones y rentas</span>
+    <span data-ui="launch">Proyectar renta</span>
   </button>
   <dialog aria-labelledby="pf-title" data-ui="dialog" data-action="close->projection#closed">
     <header>
@@ -95,8 +93,8 @@
           <a href="https://www.sii.cl/preguntas_frecuentes/declaracion_renta/001_140_1289.htm" target="_blank" rel="noopener">Intereses</a></p>
       </details>
       <div class="pf-save">
-        <p data-ui="notice">Solo al guardar se vinculan los montos y períodos a este chat. El PDF no se guarda. La proyección es independiente del reporte anual.</p>
-        <button type="button" data-ui="save" data-action="projection#save" class="pf-primary" disabled>Guardar en el chat</button>
+        <p data-ui="notice">Al guardar se crea un reporte definitivo con los montos y supuestos. El PDF no se conserva.</p>
+        <button type="button" data-ui="save" data-action="projection#save" class="pf-primary" disabled>Crear reporte</button>
       </div>
     </div>
   </dialog>

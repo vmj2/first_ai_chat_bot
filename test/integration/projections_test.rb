@@ -25,7 +25,9 @@ class ProjectionsTest < ActionDispatch::IntegrationTest
     assert_equal 1, chat.report_draft.dig("projection", "version")
     get saved_tax_chat_path(chat)
     assert_response :success
-    assert_select "[data-controller='projection']"
+    assert_select "[data-controller='projection']", count: 0
+    assert_select ".chat-clip"
+    assert_select ".chat-choices button", text: "Calcular"
     assert_select ".chat-report form", count: 0
   end
 

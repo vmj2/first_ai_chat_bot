@@ -21,14 +21,14 @@
             <h1>Asistente Fiscal IA</h1>
             <p>Operación Renta · Chile</p>
           </div>
-          <%= render "chats/projection" %>
+          <%= render "chats/references" %>
 
         </div>
 
         <!-- Mensajes -->
         <div class="chat-messages" data-chat-target="scrollArea">
 
-          <% if @messages.empty? %>
+          <% if @messages.empty? && !@source_input %>
 
             <div class="chat-welcome">
 
@@ -36,18 +36,17 @@
                 <i class="fa-solid fa-robot"></i>
               </div>
 
-              <h2>¿En qué puedo ayudarte?</h2>
+              <h2>¿Calculamos tu renta?</h2>
 
               <p>
-                Estoy aquí para ayudarte a entender tus impuestos
-                y estimar tu Impuesto Global Complementario.
+                Adjunta una liquidación de sueldo con el clip. Te preguntaré por los meses, bonos y otras rentas antes de calcular.
               </p>
 
             </div>
 
           <% end %>
 
-          <!-- Mensaje inicial del asistente -->
+          <% if @messages.empty? %>
           <div class="message message-assistant">
 
             <div class="message-avatar">
@@ -58,13 +57,18 @@
               <span class="message-author">Asistente Fiscal IA</span>
 
               <div class="message-bubble">
-                ¡Hola! Puedo ayudarte a estimar tu impuesto anual.
-                Usa el botón de proyección del encabezado para leer una liquidación PDF, agregar meses, bonos e inversiones. También puedo ayudarte a revisar los totales anuales de tus certificados.
+                <% if @source_input %>
+                  Partimos del reporte #<%= @source_input.id %> · AT <%= @source_input.tax_year %>.
+                  El original se conserva. ¿Qué quieres agregar o corregir?
+                <% else %>
+                  ¿Cómo prefieres empezar? Puedes responder por escrito y continuar aquí hasta recibir el resultado.
+                <% end %>
               </div>
             </div>
 
           </div>
 
+          <% end %>
           <div id="<%= @chat&.persisted? ? dom_id(@chat, :messages) : "chat_messages" %>" role="log" aria-label="Mensajes de la consulta">
             <%= render partial: "chats/message", collection: @messages, as: :message %>
           </div>

@@ -1,7 +1,71 @@
 import { Controller } from "@hotwired/stimulus"
+import { extractSlip } from "payslip"
 
 export default class extends Controller {
-  static targets = ["message", "report", "scrollArea"]
+  static targets = ["message", "report", "scrollArea", "field", "slip", "file", "status"]
+
+  busy() {
+    this.pending = true
+    this.restoreFocus = document.activeElement === this.fieldTarget
+    this.fieldTarget.closest(".chat-composer").setAttribute("aria-busy", "true")
+  }
+
+  ready(event) {
+    this.pending = false
+    if (this.hasFieldTarget) {
+      this.fieldTarget.closest(".chat-composer").removeAttribute("aria-busy")
+      this.fieldTarget.readOnly = false
+      if (event?.detail?.error) {
+        this.statusTarget.textContent = this.slipTarget.value ?
+          "No se pudo enviar. Revisa la conexión y vuelve a adjuntar la liquidación." :
+          "No se pudo enviar. Revisa la conexión e inténtalo otra vez."
+        if (this.slipTarget.value) this.fieldTarget.value = ""
+      }
+      this.slipTarget.value = ""
+    }
+  }
+
+  fieldTargetConnected(field) {
+    this.pending = false
+    if (this.restoreFocus) field.focus({ preventScroll: true })
+    this.restoreFocus = false
+  }
+
+  reply(event) {
+    if (this.pending) return
+    const trigger = event.currentTarget
+    trigger.closest("details")?.removeAttribute("open")
+    this.fieldTarget.value = trigger.dataset.reply
+    this.fieldTarget.form.requestSubmit()
+  }
+
+  attach() {
+    if (!this.pending) this.fileTarget.click()
+  }
+
+  async read() {
+    const file = this.fileTarget.files[0]
+    this.fileTarget.value = ""
+    if (!file || this.pending) return
+    const field = this.fieldTarget
+    this.busy()
+    field.readOnly = true
+    this.statusTarget.textContent = "Leyendo la liquidación en este dispositivo…"
+    try {
+      const slip = await extractSlip(file)
+      if (!field.isConnected || field !== this.fieldTarget) return
+      this.slipTarget.value = JSON.stringify(slip)
+      field.value = "Adjunté una liquidación en PDF."
+      this.statusTarget.textContent = "Preparando la primera pregunta…"
+      field.form.requestSubmit()
+    } catch (error) {
+      if (!field.isConnected || field !== this.fieldTarget) return
+      this.ready()
+      this.statusTarget.textContent = error.name === "PasswordException" ? "PDF protegido. Escribe «Ingresar a mano»." :
+        /^(Usa |El PDF |Selecciona )/.test(error.message) ? error.message :
+        "No pude leer el archivo. Prueba otro PDF o escribe «Ingresar a mano»."
+    }
+  }
 
   messageTargetConnected(message) {
     if (this.hasScrollAreaTarget && message === this.messageTargets.at(-1)) {
@@ -24,7 +88,7 @@ export default class extends Controller {
     event.preventDefault()
     const field = event.currentTarget
     const form = field.form
-    if (event.repeat || !field.value.trim() || !form) return
+    if (this.pending || event.repeat || !field.value.trim() || !form) return
 
     const button = form.querySelector('button[type="submit"]')
     if (button?.disabled) return

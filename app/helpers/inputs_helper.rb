@@ -32,7 +32,7 @@ module InputsHelper
     deduction = output.breakdown["deduction"].to_f
 
     if factor.zero?
-      limit = TaxCalculator::BRACKETS.first[:up_to]
+      limit = output.breakdown["exempt_limit_clp"] || TaxCalculator::BRACKETS.first[:up_to]
       "Tu ingreso está en el tramo exento: hasta #{clp(limit)} al año no se paga impuesto."
     else
       "Tu ingreso está en el tramo de #{percent(factor)}: " \

@@ -1,0 +1,15 @@
+<div class="version-actions d-print-none" role="group" aria-label="Acciones del reporte #<%= input.id %>">
+  <% if detail %>
+    <button type="button" class="btn btn-primary" data-action="click->print#open">
+      <i class="fa-solid fa-print" aria-hidden="true"></i> Imprimir o guardar PDF
+    </button>
+  <% else %>
+    <%= link_to "Ver reporte", input_path(input), class: "btn btn-primary",
+                aria: { label: "Ver reporte ##{input.id}" } %>
+  <% end %>
+  <%= link_to "Usar como base", tax_chat_path(source_id: input.id), class: "btn btn-outline-primary",
+              aria: { label: "Usar como base el reporte ##{input.id} en el chat" } %>
+  <%= button_to "Eliminar", input_path(input), method: :delete, class: "btn btn-link text-danger",
+                aria: { label: "Eliminar reporte ##{input.id}" },
+                form: { data: { turbo_confirm: "¿Eliminar el reporte ##{input.id} del año tributario #{input.tax_year}? Esta acción no se puede deshacer." } } %>
+</div>

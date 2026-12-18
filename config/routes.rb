@@ -10,7 +10,7 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  resources :inputs, path: "reportes", only: [:index, :new, :create, :show]
+  resources :inputs, path: "reportes", only: [:index, :new, :create, :show, :destroy]
   get "/chat", to: "tax_chats#show", as: :tax_chat
   post "/chat/projection", to: "projections#create", as: :chat_projection
   post "/chat", to: "tax_chats#create"

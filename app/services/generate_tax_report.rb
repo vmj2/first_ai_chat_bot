@@ -13,8 +13,16 @@ class GenerateTaxReport
           rules_version: TaxCalculator::RULES_VERSION,
           calculated_tax_clp: calculator.calculated_tax_clp,
           withheld_tax_clp: withheld,
-          inputs_snapshot: { income: income, withheld: withheld },
+          inputs_snapshot: {
+            income: income, withheld: withheld,
+            assumptions: [
+              "Solo rentas de sueldos del año 2025, con la escala general AT 2026.",
+              "Se tomaron los totales anuales actualizados de todos los empleadores confirmados por el usuario.",
+              "No se proyectaron meses ni se sumaron ingresos, rebajas o créditos adicionales."
+            ]
+          },
           breakdown: {
+            exempt_limit_clp: TaxCalculator::BRACKETS.first.fetch(:up_to),
             factor: calculator.bracket[:factor],
             deduction: calculator.bracket[:deduction]
           }
