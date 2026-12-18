@@ -68,7 +68,36 @@
           <div id="<%= @chat&.persisted? ? dom_id(@chat, :messages) : "chat_messages" %>" role="log" aria-label="Mensajes de la consulta">
             <%= render partial: "chats/message", collection: @messages, as: :message %>
           </div>
+
           <%= render "chats/report", chat: @chat, report_input: @report_input %>
+
+          <!-- Indicador de respuesta de la IA -->
+          <div class="message message-assistant chat-typing"
+               data-chat-target="typing"
+               role="status"
+               hidden>
+
+            <div class="message-avatar">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+
+            <div class="message-content">
+              <span class="message-author">Asistente Fiscal IA</span>
+
+              <div class="message-bubble">
+                <span class="visually-hidden">
+                  El asistente está preparando una respuesta.
+                </span>
+
+                <div class="typing-dots" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              </div>
+            </div>
+
+          </div>
 
         </div>
 

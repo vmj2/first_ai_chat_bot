@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["message", "report", "scrollArea"]
+  static targets = ["message", "report", "scrollArea", "typing", "composer"]
 
   messageTargetConnected(message) {
     if (this.hasScrollAreaTarget && message === this.messageTargets.at(-1)) {
@@ -15,6 +15,26 @@ export default class extends Controller {
         this.scrollAreaTarget.scrollTop = this.scrollAreaTarget.scrollHeight
       }
     })
+  }
+
+  composerTargetConnected() {
+    this.hideTyping()
+  }
+
+  showTyping() {
+    if (this.hasTypingTarget) {
+      this.typingTarget.hidden = false
+    }
+
+    if (this.hasScrollAreaTarget) {
+      this.scrollAreaTarget.scrollTop = this.scrollAreaTarget.scrollHeight
+    }
+  }
+
+  hideTyping() {
+    if (this.hasTypingTarget) {
+      this.typingTarget.hidden = true
+    }
   }
 
   submitOnEnter(event) {
