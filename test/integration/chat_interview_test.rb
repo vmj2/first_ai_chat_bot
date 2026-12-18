@@ -87,6 +87,60 @@ class ChatInterviewTest < ActionDispatch::IntegrationTest
     assert_equal 6_000_000, @chat.reload.input.outputs.last.inputs_snapshot.dig("totals", "salary")
   end
 
+  test "the clip completes a manual salary at the month question and asks each assumption in chat" do
+    assert_no_difference "Input.count" do
+      say "Ingresar a mano"
+      say "2026"
+      assert_step "month"
+      say "Adjunté una liquidación en PDF.", turbo: true, slip: @march
+      assert_step "period"
+      assert_includes response.body, "enero a diciembre"
+      assert_includes response.body, "$1.500.000"
+      assert_includes response.body, "$22.260"
+      say "Sí"
+      assert_step "employers"
+      say "No"
+      assert_step "bonuses"
+      say "No"
+      assert_step "investments"
+    end
+    assert_difference "Input.count", 1 do
+      say "No", turbo: true
+      assert_includes response.body, "$18.000.000"
+    end
+    assert_equal 1, @chat.reload.input.outputs.last.inputs_snapshot.dig("scenario", "rows").size
+  end
+
+  test "the PDF can supply the year and another reading can complete missing fields" do
+    say "Ingresar a mano"
+    attach(@march.merge(tax: nil))
+    assert_step "tax"
+    assert_includes @chat.messages.last.content, "$1.500.000"
+    attach(@march.merge(year: nil, month: nil, base: nil, tax: 0))
+    assert_step "period"
+    assert_includes @chat.messages.last.content, "retención $0"
+    say "Solo ese mes"
+    say "Calcular"
+    assert_equal 1_500_000, @chat.reload.input.outputs.last.inputs_snapshot.dig("totals", "salary")
+  end
+
+  test "when the month conflicts the chat keeps both options until an explicit answer" do
+    say "Ingresar a mano"
+    say "2026"
+    say "abril"
+    attach(@march)
+    assert_step "slip_conflict"
+    get saved_tax_chat_path(@chat)
+    assert_select "button[data-reply]", text: "Sí, usar el PDF"
+    say "No"
+    assert_step "base"
+    assert_equal 4, @chat.report_draft.dig("interview", "row", "month")
+    attach(@march)
+    say "Sí, usar el PDF"
+    assert_step "period"
+    assert_equal 3, @chat.report_draft.dig("interview", "row", "month")
+  end
+
   test "more months and an included bonus never multiply the bonus" do
     attach(@march)
     say "Sí"

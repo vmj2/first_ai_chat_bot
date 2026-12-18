@@ -50,8 +50,7 @@ class ChatInterview
     return @unavailable if @unavailable
     if @slip
       @message = "Adjunté una liquidación en PDF."
-      return "Termina el dato pendiente o escribe «Cancelar» antes de adjuntar otra liquidación." if @state["row"]
-      return salary(@slip)
+      return read_salary
     end
     if @step && !@explicit_source
       return answer
@@ -182,6 +181,13 @@ class ChatInterview
 
   def answer
     case @step
+    when "slip_conflict"
+      return retry_question unless yes? || no?
+      pending = @state.delete("pending_slip")
+      @state.merge!(pending.fetch("previous"))
+      @step = @state["step"]
+      return ask(@step, @state["question"], @state["choices"]) if no?
+      return salary(pending.fetch("slip"), replace: pending.fetch("replace"))
     when "choose"
       return corrections if @text.match?(/corregir|cambiar periodo/)
       return salary({}) if yes? && @state["manual"]
@@ -252,22 +258,68 @@ class ChatInterview
     next_field
   end
 
-  def salary(slip)
+  # A PDF can arrive after any number of manual answers or a partial reading.
+  # Only the structured fields are available here. Never overwrite a conflicting
+  # answer or combine two different months without asking the user.
+  def read_salary
+    return retry_question("Primero confirma cuál liquidación usar.") if @step == "slip_conflict"
+    if @row && @row["kind"] != "salary"
+      return retry_question("Termina este registro y vuelve a adjuntar la liquidación.")
+    end
+    return annual_conflict if @data["annual"]
+    year = @slip["year"]
+    other_year = year && @data["year"] && year != @data["year"]
+    if (year && ![2025, 2026].include?(year)) || (other_year && (@source || @rows.any?))
+      reason = "El PDF corresponde a #{year}. Usa una consulta por año de ingresos (2025 o 2026)."
+      return @step ? retry_question(reason) : reason
+    end
+
+    other_month = @row && @row["month"] && @slip["month"] && @row["month"] != @slip["month"]
+    conflict = if other_year
+      "Elegiste #{@data['year']} y el PDF corresponde a #{year}."
+    elsif other_month
+      "Estábamos completando #{MONTHS[@row['month'] - 1]} y el PDF es de #{MONTHS[@slip['month'] - 1]}."
+    elsif @row
+      labels = { "base" => "base tributable", "tax" => "retención", "included" => "bono incluido" }
+      differences = labels.filter_map do |key, label|
+        next if @row[key].nil? || @slip[key].nil? || @row[key] == @slip[key]
+        "#{label} de #{peso(@slip[key])} en vez de #{peso(@row[key])}"
+      end
+      "El PDF indica #{differences.join(', ')}." if differences.any?
+    end
+    return salary(@slip) unless conflict
+
+    @state["pending_slip"] = {
+      "slip" => @slip, "replace" => !!(other_year || other_month),
+      "previous" => @state.slice("step", "question", "choices")
+    }
+    ask("slip_conflict", "#{conflict} ¿Uso el PDF en lugar de los datos pendientes?",
+      ["Sí, usar el PDF", "No, conservar mis datos"])
+  end
+
+  def salary(slip, replace: false)
     return annual_conflict if @data["annual"]
     @state.delete("manual")
-    year = slip["year"]
-    if year && (@data["year"] && year != @data["year"] || ![2025, 2026].include?(year))
-      return "Ese PDF pertenece a otro año. Usa una consulta por año de ingresos (2025 o 2026)."
-    end
-    @data["year"] ||= year
-    @row = @state["row"] = {
-      "kind" => "salary", "base" => slip["base"], "month" => slip["month"],
-      "included" => slip["included"] || (0 if slip["possibleBonus"] == false)
-    }
-    @row["tax"] = slip["tax"] unless slip["tax"].nil?
-    @row["included"] = nil if @row["included"].to_i > @row["base"].to_i
-    @row["payer"] = @state.delete("new_payer")
-    next_field
+    @data["year"] = slip["year"] if slip["year"]
+    payer = @row&.dig("payer") || @state.delete("new_payer")
+    @state.delete("index") if @step == "replace"
+    @row = { "kind" => "salary", "payer" => payer } if replace || !@row
+    fields = slip.slice("month", "base", "tax", "included").compact
+    @row.merge!(fields)
+    @row["included"] ||= 0 if slip["possibleBonus"] == false && fields["base"]
+    @row["included"] = nil if @row["base"] && @row["included"].to_i > @row["base"]
+    @state["row"] = @row
+    question = next_field
+    return question if slip.empty? || !%w[year payer month base tax included].include?(@state["step"])
+
+    read = []
+    read << MONTHS[fields["month"] - 1] if fields["month"]
+    read << slip["year"] if slip["year"]
+    read << "base tributable #{peso(fields['base'])}" if fields["base"]
+    read << "retención #{peso(fields['tax'])}" if fields["tax"]
+    read << "bono incluido #{peso(fields['included'])}" if fields["included"].to_i.positive?
+    summary = read.empty? ? "No pude identificar los datos en el PDF." : "Leí en el PDF #{read.join(', ')}."
+    "#{summary} #{question}"
   end
 
   def annual_conflict
@@ -293,7 +345,8 @@ class ChatInterview
       end
     end
     unless @row["month"]
-      return ask("month", "¿A qué mes de #{@data['year']} corresponde #{TYPES[type].downcase}?")
+      label = { "salary" => "la liquidación", "rate" => "el cambio de sueldo", "bonus" => "el bono" }
+      return ask("month", "¿A qué mes de #{@data['year']} corresponde #{label.fetch(type)}?")
     end
     unless @row["base"]
       question = case type

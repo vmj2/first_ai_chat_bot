@@ -115,3 +115,42 @@ test("reconstructs columns split by the PDF generator", () => {
   const text = lines([item(120, 90, "$1.234"), item(0, 110, "ABRIL 2025"), item(20, 91, "Base tributable")])
   assert.equal(readSlip(text).base, 1234)
 })
+
+test("never reads a taxable basis or an included bonus as the tax withheld", () => {
+  for (const label of ["BASE IMPUESTO ÚNICO", "Base Imp. Único", "Renta afecta a impuesto único", "Base afecta al IUSC", "Base de cálculo impuesto único"]) {
+    const basis = label + ": $1.500.000"
+    assert.equal(readSlip(basis).tax, null, label)
+    const slip = readSlip(basis + "\nImpto. Único: $22.260")
+    assert.equal(slip.base, 1500000, label)
+    assert.equal(slip.tax, 22260, label)
+  }
+  const bonus = readSlip("Bono imponible incluido en base tributable $300.000")
+  assert.equal(bonus.included, 300000)
+  assert.equal(bonus.base, null)
+  assert.equal(readSlip("Total impuesto único $22.260").base, null)
+  assert.equal(readSlip("Base para determinar el impuesto único: $1.500.000").tax, null)
+})
+
+test("accepts payroll variants and skips pension commissions when checking for bonuses", () => {
+  const text = "Liquidación de remuneraciones\nMes: 2026-03\nImponible tributario (CLP): $1.500.000\n" +
+    "Comisión AFP 1,44%\nImp. Único 2ª Cat. 4,00% $22.260"
+  assert.deepEqual(readSlip(text), { year: 2026, month: 3, base: 1500000, tax: 22260, included: null, possibleBonus: false })
+  assert.equal(readSlip(text + "\nComisión ventas 45.000").possibleBonus, true)
+  assert.equal(readSlip("Impuesto 2da. Categoría (CLP): $0").tax, 0)
+  assert.equal(readSlip("I.U.S.C.: $12.345,00").tax, 12345)
+  assert.equal(readSlip("Impuesto único: 4,0%").tax, null)
+  assert.equal(readSlip("Impuesto único: $2.000 $900").tax, null)
+  assert.equal(readSlip("Base tributable: 10.000\nBase Imp. Único: $20.000").base, null)
+  assert.equal(readSlip("Total imponible 1.500.000\nTotal haberes: 1.600.000\nSueldo líquido 1.000.000").base, null)
+})
+
+test("prefers the explicit pay period without taking dates of hire or payment", () => {
+  const slip = readSlip("Período: marzo 2026\nFecha de contratación: 15 de abril de 2025\nPago: abril de 2026")
+  assert.equal(slip.year, 2026)
+  assert.equal(slip.month, 3)
+  assert.equal(readSlip("Período: 01/03/2026 al 31/03/2026").month, 3)
+  assert.equal(readSlip("Período: 01/03/2026 al 30/04/2026").month, null)
+  assert.equal(readSlip("Mes: marzo Año: 2026").month, 3)
+  assert.equal(readSlip("Fecha ingreso: 1 de marzo de 2025").month, null)
+  assert.equal(readSlip("Mes: 03/2026\nMes: Abril 2026").month, null)
+})

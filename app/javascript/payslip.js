@@ -3,30 +3,61 @@ import { MONTHS } from "payroll"
 const normalize = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
 const unique = list => list.length && new Set(list).size === 1 ? list[0] : null
 
+const names = MONTHS.map(normalize)
+const monthName = new RegExp("\\b(" + names.join("|") + "|setiembre)\\s*(?:del?\\s*|[-/])?\\s*(?:ano\\s*:?\\s*)?(20\\d{2})\\b", "g")
+const periodLabel = /\b(?:periodo|mes|liquidacion|remuneraciones)(?: (?:de )?(?:sueldos?|remuneraciones|pago|liquidacion))?(?: del?)?[\s:·.-]*$/
+
+function readPeriod(source) {
+  const labeled = [], other = []
+  for (const match of source.matchAll(monthName)) {
+    const before = source.slice(Math.max(0, match.index - 100), match.index)
+    const month = match[1] === "setiembre" ? 9 : names.indexOf(match[1]) + 1
+    const value = match[2] + "-" + month
+    if (periodLabel.test(before)) labeled.push(value)
+    else if (!/\b(contrato|contratacion|ingreso|nacimiento|emision|firma|pago|antiguedad)\b[^\n]*$/.test(before)) other.push(value)
+  }
+  // Una fecha numérica aislada podría ser la fecha de ingreso al trabajo.
+  let lastEnd = null
+  for (const match of source.matchAll(/\b(?:(?:[0-3]?\d[-/])?(0?[1-9]|1[0-2])[-/](20\d{2})|(20\d{2})[-/](0?[1-9]|1[0-2]))\b/g)) {
+    const before = source.slice(Math.max(0, match.index - 100), match.index)
+    const rangeEnd = lastEnd !== null && /^\s*(?:al?|hasta|[-–])\s*$/.test(source.slice(lastEnd, match.index))
+    if (!periodLabel.test(before) && !rangeEnd) continue
+    labeled.push((match[2] || match[3]) + "-" + Number(match[1] || match[4]))
+    lastEnd = match.index + match[0].length
+  }
+  const [year, month] = (unique(labeled.length ? labeled : other) || "").split("-").map(Number)
+  return { year: year || null, month: month || null }
+}
+
+// Consumir cada etiqueta una sola vez. «Base impuesto único» nunca es una retención.
+const taxName = /(?:imp(?:uesto|to)?\.? unico|i\.?u\.?s\.?c)/.source
+const category = /(?:de )?(?:segunda|2(?:da|a|ª|°)?\.?) cat(?:egoria)?/.source
+const bonusLabel = /bono tributable incluido|bono imponible incluido en base tributable/.source
+const taxableLabel = /(?:base|renta|total) tributable|base tributaria|renta liquida imponible|imponible tributario/.source
+const basePrefix = /(?:base(?: imponible| (?:de )?calculo)? (?:del? )?|(?:base|renta|total|monto) afect[oa] (?:al? )?)/.source
+const baseLabel = taxableLabel + "|" + basePrefix + "(?:" + taxName + "|impuesto)"
+const taxLabel = "(?:" + taxName + ")(?: (?:" + category + "|retenido))?|impuesto " + category
+const labels = new RegExp("\\b(?:(?<included>" + bonusLabel + ")|(?<base>" + baseLabel + ")|(?<tax>" + taxLabel + "))\\b", "g")
+const pesos = /^\.?\s*:?\s*(?:\(?\s*\d{1,3}(?:[.,]\d+)?\s*%\s*\)?\s*:?\s*)?(?:(?:\(clp\)|\(\$\)|clp)\s*:?\s*)?\$?\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,00)?(?![\d.,%/-]|\s*%| +\$? *\d)/
+
 // No inferir la base desde el líquido, el total de haberes o la base previsional.
 export function readSlip(text) {
-  const source = normalize(text).replace(/[ \t\u00a0]+/g, " ")
-  const periods = []
-  const names = MONTHS.map(normalize)
-  const pattern = new RegExp("\\b(" + names.join("|") + "|setiembre)\\s*(?:de[l]?\\s*|[-/])?\\s*(20\\d{2})\\b", "g")
-  for (const match of source.matchAll(pattern)) {
-    periods.push(match[2] + "-" + (match[1] === "setiembre" ? 9 : names.indexOf(match[1]) + 1))
+  const source = normalize(text).replace(/[ \t\u00a0]+/g, " ").replace(/\r\n?/g, "\n")
+  const amounts = { base: [], tax: [], included: [] }
+  for (const match of source.matchAll(labels)) {
+    const field = match.groups.base ? "base" : match.groups.tax ? "tax" : "included"
+    // Una etiqueta de base no reconocida no debe convertir esa base en una retención.
+    if (field === "tax" && /\b(?:base|renta|imponible|afect[ao])\b[^\d\n]*$/.test(source.slice(Math.max(0, match.index - 50), match.index))) continue
+    const value = pesos.exec(source.slice(match.index + match[0].length, match.index + match[0].length + 96))
+    if (!value) continue
+    const number = Number(value[1].replaceAll(".", ""))
+    if (number <= 2_000_000_000) amounts[field].push(number)
   }
-  for (const match of source.matchAll(/(?:periodo|mes|remuneraciones|liquidacion)[ :.-]*(0?[1-9]|1[0-2])[-/](20\d{2})\b/g)) {
-    periods.push(match[2] + "-" + Number(match[1]))
-  }
-  const [year, month] = (unique(periods) || "").split("-").map(Number)
-  function amount(label) {
-    const re = new RegExp("\\b(?:" + label + ")\\b(?:\\s*\\([\\d,. ]+%\\))?\\s*:?\\s*(?:clp\\s*)?\\$?\\s*(\\d{1,3}(?:\\.\\d{3})+|\\d+)(?:,00)?(?![\\d.,%]|\\s*%)", "g")
-    const values = Array.from(source.matchAll(re), m => Number(m[1].replaceAll(".", "")))
-    return unique(values.filter(n => n <= 2_000_000_000))
-  }
+  const earnings = source.replace(/\bcomision(?:es)? (?:de )?(?:la )?a\.?f\.?p\b/g, "")
   return {
-    year: year || null, month: month || null,
-    base: amount("base tributable|base tributaria|base afecta a impuesto(?: unico)?|renta tributable|renta liquida imponible|base impuesto unico|total tributable"),
-    tax: amount("impuesto unico(?: de segunda categoria| de 2da categoria| 2da categoria| retenido)?|imp\\.? unico|iusc|impuesto 2da categoria"),
-    included: amount("bono tributable incluido|bono imponible incluido en base tributable"),
-    possibleBonus: /\b(bonos?|aguinaldo|incentivo|comision(?:es)?)\b/.test(source)
+    ...readPeriod(source),
+    base: unique(amounts.base), tax: unique(amounts.tax), included: unique(amounts.included),
+    possibleBonus: /\b(bonos?|aguinaldo|incentivo|comision(?:es)?)\b/.test(earnings)
   }
 }
 

@@ -56,7 +56,7 @@ export default class extends Controller {
       if (!field.isConnected || field !== this.fieldTarget) return
       this.slipTarget.value = JSON.stringify(slip)
       field.value = "Adjunté una liquidación en PDF."
-      this.statusTarget.textContent = "Preparando la primera pregunta…"
+      this.statusTarget.textContent = "Completando los datos de la liquidación…"
       field.form.requestSubmit()
     } catch (error) {
       if (!field.isConnected || field !== this.fieldTarget) return
@@ -68,17 +68,30 @@ export default class extends Controller {
   }
 
   messageTargetConnected(message) {
-    if (this.hasScrollAreaTarget && message === this.messageTargets.at(-1)) {
-      this.scrollAreaTarget.scrollTop = this.scrollAreaTarget.scrollHeight
-    }
+    if (message === this.messageTargets.at(-1)) this.showLatest()
   }
 
   reportTargetConnected() {
-    requestAnimationFrame(() => {
-      if (this.hasScrollAreaTarget) {
-        this.scrollAreaTarget.scrollTop = this.scrollAreaTarget.scrollHeight
+    this.showLatest()
+  }
+
+  showLatest() {
+    // Turbo also replaces the composer. Wait for its new height before scrolling.
+    cancelAnimationFrame(this.scrollFrame)
+    this.scrollFrame = requestAnimationFrame(() => {
+      if (!this.hasScrollAreaTarget) return
+      const area = this.scrollAreaTarget
+      const result = this.hasReportTarget && this.reportTarget.querySelector(".chat-result")
+      if (result) {
+        area.scrollTop += result.getBoundingClientRect().top - area.getBoundingClientRect().top - 18
+      } else {
+        area.scrollTop = area.scrollHeight
       }
     })
+  }
+
+  disconnect() {
+    cancelAnimationFrame(this.scrollFrame)
   }
 
   submitOnEnter(event) {
