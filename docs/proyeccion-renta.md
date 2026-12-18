@@ -1,6 +1,6 @@
 # Proyección de renta en el chat
 
-El asistente estima el impuesto anual de personas naturales residentes en Chile sujetas a la escala general. Usa una consulta por año de ingresos. Los ingresos de 2025 corresponden al año tributario (AT) 2026 y los de 2026 al **AT 2027 provisional**.
+El asistente estima el impuesto anual de personas naturales residentes en Chile sujetas a la escala general. Usa una consulta por año de ingresos. Los ingresos de 2025 corresponden al año tributario 2026 y los de 2026 al **año tributario 2027**, con un cálculo provisional.
 
 ## Iniciar la consulta
 
@@ -74,8 +74,8 @@ El saldo compara el impuesto anual con las retenciones actualizadas y los crédi
 
 ## Referencias del SII
 
-- [Escala general y actualización del AT 2026](https://www.sii.cl/valores_y_fechas/renta/2026/personas_naturales.html).
-- [UTM 2025](https://www.sii.cl/valores_y_fechas/utm/utm2025.htm) y [UTM 2026](https://www.sii.cl/valores_y_fechas/utm/utm2026.htm). Para 2026 se usa la escala ordinaria en UTA y, provisionalmente, la columna de diciembre de [corrección monetaria](https://www.sii.cl/valores_y_fechas/correccion_monetaria/correccion2026.htm). Verificar los factores con la tabla anual definitiva del AT 2027 antes de usar el resultado para declarar.
+- [Escala general y actualización del año tributario 2026](https://www.sii.cl/valores_y_fechas/renta/2026/personas_naturales.html).
+- [UTM 2025](https://www.sii.cl/valores_y_fechas/utm/utm2025.htm) y [UTM 2026](https://www.sii.cl/valores_y_fechas/utm/utm2026.htm). Para 2026 se usa la escala ordinaria en UTA y, provisionalmente, la columna de diciembre de [corrección monetaria](https://www.sii.cl/valores_y_fechas/correccion_monetaria/correccion2026.htm). Verificar los factores con la tabla anual definitiva del año tributario 2027 antes de usar el resultado para declarar.
 - [IUSC mensual](https://www.sii.cl/valores_y_fechas/impuesto_2da_categoria/impuesto2026.htm), [base del impuesto](https://www.sii.cl/preguntas_frecuentes/declaracion_renta/001_140_3545.htm) y [reliquidación anual](https://www.sii.cl/preguntas_frecuentes/declaracion_renta/001_140_2712.htm).
 - [Intereses de depósitos y cuentas de ahorro](https://www.sii.cl/preguntas_frecuentes/declaracion_renta/001_140_1289.htm) y [tratamiento del mayor valor bajo el artículo 107](https://www.sii.cl/normativa_legislacion/circulares/2026/circu49.pdf).
 

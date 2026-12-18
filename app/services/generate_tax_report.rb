@@ -16,7 +16,7 @@ class GenerateTaxReport
           inputs_snapshot: {
             income: income, withheld: withheld,
             assumptions: [
-              "Solo rentas de sueldos del año 2025, con la escala general AT 2026.",
+              "Solo rentas de sueldos del año 2025, con la escala general del año tributario 2026.",
               "Se tomaron los totales anuales actualizados de todos los empleadores confirmados por el usuario.",
               "No se proyectaron meses ni se sumaron ingresos, rebajas o créditos adicionales."
             ]

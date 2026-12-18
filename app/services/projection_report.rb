@@ -63,7 +63,7 @@ class ProjectionReport
       )
       input.outputs.create!(
         tax_year: @year + 1,
-        rules_version: @year == 2026 ? "AT 2027 · Provisional" : "SII AT 2026",
+        rules_version: @year == 2026 ? "Año tributario 2027 · Provisional" : "SII · Año tributario 2026",
         calculated_tax_clp: totals["annualTax"], withheld_tax_clp: totals["credit"],
         inputs_snapshot: {
           "scenario" => @data, "source_id" => source&.id, "totals" => totals,
@@ -194,7 +194,7 @@ class ProjectionReport
     _, rate, discount = bracket(totals["adjusted"], @uta)
     percent = format("%g", rate / 10.0).tr(".", ",")
     notes << "La UTA equivale a 12 UTM de diciembre (#{clp(@uta)}). El tramo exento llega a #{clp(@uta * 27 / 2)}. Se aplicó una tasa de #{percent}% y una rebaja de #{clp((discount * @uta).fdiv(1000))}."
-    notes << "El AT 2027 es provisional. Verifica la tabla y los factores definitivos del SII antes de declarar." if @year == 2026
+    notes << "El cálculo para el año tributario 2027 es provisional. Verifica la tabla y los factores definitivos del SII antes de declarar." if @year == 2026
     notes
   end
 
@@ -217,7 +217,7 @@ class ProjectionReport
         notes << "Para bonos sin retención informada se estimó el incremento del impuesto mensual de ese empleador al sumar el bono."
       end
     end
-    adjustment = @year == 2026 ? "la corrección monetaria provisional de diciembre" : "los factores del SII para el AT 2026"
+    adjustment = @year == 2026 ? "la corrección monetaria provisional de diciembre" : "los factores del SII para el año tributario 2026"
     notes << "Se actualizaron a diciembre los ingresos y las retenciones mensuales con #{adjustment}. Cada monto mensual se redondeó al peso."
     notes
   end

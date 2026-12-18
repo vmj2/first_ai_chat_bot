@@ -68,7 +68,7 @@ class ChatInterview
         return "Supuestos del reporte ##{@source.id}\n\n" + notes.map { |note| "- #{note}" }.join("\n") if notes.present?
       end
       return "El reporte ##{@source.id} ya está guardado. Puedes agregar datos para crear otra versión." if calculate? && !@explicit_source
-      return ask("choose", "Usaré una copia del reporte ##{@source.id} (AT #{@source.tax_year}). El original se conserva. ¿Qué quieres agregar o corregir?", ACTIONS)
+      return ask("choose", "Usaré una copia del reporte ##{@source.id} (año tributario #{@source.tax_year}). El original se conserva. ¿Qué quieres agregar o corregir?", ACTIONS)
     end
     return finish if calculate? && @rows.any?
     return review if @rows.any?
@@ -594,7 +594,7 @@ class ChatInterview
     label = output.balance_clp.positive? ? "Posible pago" : "Posible devolución"
     result = output.balance_clp.zero? ? "Sin diferencia" : "#{label} de #{peso(output.balance_clp.abs)}"
     status = input.tax_year == 2027 ? " · provisional" : ""
-    "Guardé el reporte ##{input.id} (AT #{input.tax_year}#{status}). #{result}.\n\n" \
+    "Guardé el reporte ##{input.id} (año tributario #{input.tax_year}#{status}). #{result}.\n\n" \
       "Base anual actualizada: #{peso(totals['adjusted'])}. Impuesto estimado: #{peso(output.calculated_tax_clp)}. " \
       "Retenciones actualizadas y créditos: #{peso(output.withheld_tax_clp)}." \
       "#{totals['overlap'] ? ' Hay empleadores coincidentes. Revisa la reliquidación si fueron simultáneos.' : ''}"

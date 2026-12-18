@@ -226,7 +226,7 @@ export default class extends Controller {
       return
     }
     const heading = s.balance > 0 ? "Posible pago" : s.balance < 0 ? "Posible devolución" : "Sin diferencia"
-    u.result.append(el("small", heading + " · AT " + (year + 1)), el("strong", clp(Math.abs(s.balance)), "pf-balance"))
+    u.result.append(el("small", heading + " · Año tributario " + (year + 1)), el("strong", clp(Math.abs(s.balance)), "pf-balance"))
     const line = (label, amount) => {
       const div = el("div", "", "pf-line")
       div.append(el("span", label), el("b", clp(amount)))
@@ -248,7 +248,7 @@ export default class extends Controller {
       (s.overlap ? "Hay empleadores coincidentes. Verifica la reliquidación obligatoria si fueron simultáneos." :
         s.capital ? "Confirma el tratamiento de tus inversiones en el SII." :
         "Con un solo empleador y solo sueldo, la reliquidación puede ser voluntaria.")))
-    if (year === 2026) u.result.append(el("p", "AT 2027 provisional. Verifica las cifras finales con el SII."))
+    if (year === 2026) u.result.append(el("p", "Año tributario 2027 provisional. Verifica las cifras finales con el SII."))
     u.records.append(el("h3", "Registros · " + rows.length))
     rows.forEach((r, index) => {
       const row = el("div", "", "pf-record")

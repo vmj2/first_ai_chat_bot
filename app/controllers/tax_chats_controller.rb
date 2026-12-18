@@ -133,8 +133,8 @@ class TaxChatsController < ApplicationController
   def annual_suggestion
     llm = RubyLLM.chat
     llm.with_instructions <<~PROMPT
-      Eres el Asistente Fiscal IA para Chile. Responde en español y de forma breve.
-      El reporte anual de sueldos AT #{TaxCalculator::TAX_YEAR} usa los totales actualizados del año 2025 de todos los empleadores.
+      Eres el Asistente Fiscal IA para Chile. Responde en español y de forma breve. Escribe siempre «año tributario» sin abreviarlo.
+      El reporte anual de sueldos del año tributario #{TaxCalculator::TAX_YEAR} usa los totales actualizados del año 2025 de todos los empleadores.
       Varios empleadores son válidos. Si solo recibes cifras por empleador, pide los totales consolidados. No copies una cifra parcial como total.
       Para liquidaciones, sugiere el clip del chat. Para iniciar el cálculo por pasos, sugiere escribir «Calcular». Puedes indicar «Agregar bono», «Cambio de sueldo», «Agregar inversión» o «Usar reporte #» con su número. Todo sucede en el chat. No pidas el texto del archivo.
       Distingue base tributable de sueldo bruto, imponible previsional y líquido. Un bono ya incluido no debe sumarse de nuevo. No garantices saldo cero, pago ni devolución. No inventes montos, no calcules el impuesto ni pidas RUT o datos personales.

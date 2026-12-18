@@ -1,4 +1,4 @@
-<% content_for :title, "Reporte ##{@input.id} · AT #{@input.tax_year}" %>
+<% content_for :title, "Reporte ##{@input.id} · Año tributario #{@input.tax_year}" %>
 <% snapshot = @output&.inputs_snapshot || {} %>
 <% scenario = snapshot["scenario"] || {} %>
 <% totals = snapshot["totals"] || {} %>
@@ -53,7 +53,7 @@
           </p>
         <% end %>
         <p>Al impuesto anual se le restan las retenciones y los créditos aplicables para estimar el saldo.</p>
-        <p><%= @output.rules_version %> · Montos en pesos chilenos (CLP).</p>
+        <p><%= expand_tax_year(@output.rules_version) %> · Montos en pesos chilenos (CLP).</p>
       </div>
 
       <% if scenario.present? %>
@@ -66,7 +66,7 @@
         <% if assumptions.any? %>
           <ul>
             <% assumptions.each do |assumption| %>
-              <li><%= assumption %></li>
+              <li><%= expand_tax_year(assumption) %></li>
             <% end %>
           </ul>
         <% else %>

@@ -3,7 +3,7 @@
   <% snapshot = output.inputs_snapshot || {} %>
   <% totals = snapshot["totals"] %>
   <div class="chat-result">
-    <span class="chat-result-id">Reporte #<%= input.id %> · AT <%= input.tax_year %><%= " · Provisional" if input.tax_year == 2027 %></span>
+    <span class="chat-result-id">Reporte #<%= input.id %> · Año tributario <%= input.tax_year %><%= " · Provisional" if input.tax_year == 2027 %></span>
     <h2><%= result_label(output) %> <%= clp(output.balance_clp.abs) unless output.balance_clp.zero? %></h2>
     <dl>
       <% if totals && !snapshot.dig("scenario", "annual") %>
@@ -22,7 +22,7 @@
     <% if snapshot["assumptions"].present? %>
       <details>
         <summary>Ver supuestos del cálculo</summary>
-        <ul><% snapshot["assumptions"].each do |text| %><li><%= text %></li><% end %></ul>
+        <ul><% snapshot["assumptions"].each do |text| %><li><%= expand_tax_year(text) %></li><% end %></ul>
       </details>
     <% end %>
     <p>Guardado en Reportes de impuesto. Puedes agregar datos aquí para crear otra versión.</p>

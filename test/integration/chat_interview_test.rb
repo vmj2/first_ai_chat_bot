@@ -16,6 +16,7 @@ class ChatInterviewTest < ActionDispatch::IntegrationTest
     assert_select "form input[type=file]", count: 0
     get inputs_path
     assert_select "dialog input[type=file]"
+    assert_select "dialog option", text: "2026 · Año tributario 2027"
   end
 
   test "one question per turn survives reload then saves a result without navigation" do
@@ -35,6 +36,8 @@ class ChatInterviewTest < ActionDispatch::IntegrationTest
     assert_difference "Input.count", 1 do
       say "No", turbo: true
       assert_includes response.body, "$18.000.000"
+      assert_includes response.body, "Año tributario 2027"
+      assert_no_match(/\bAT\s*2027/, response.body)
     end
     result = @chat.reload.input
     assert_equal 2027, result.tax_year
@@ -45,6 +48,29 @@ class ChatInterviewTest < ActionDispatch::IntegrationTest
     assert_select ".sheet-assumptions li", minimum: 4
     assert_select "[data-action='click->print#open']"
     assert_select ".sheet-brand"
+  end
+
+  test "legacy wording is expanded for display without rewriting snapshots or user messages" do
+    input = @user.inputs.create!(tax_year: 2026, annual_taxable_income_clp: 12_000_000, annual_tax_withheld_clp: 0)
+    output = input.outputs.create!(tax_year: 2026, rules_version: "SII AT2026", calculated_tax_clp: 29_368,
+      withheld_tax_clp: 0, inputs_snapshot: { "assumptions" => ["Escala del AT 2026."] }, breakdown: {})
+    @chat = @user.chats.create!(input: input)
+    @chat.messages.create!(role: "user", content: "Mi AT 2026")
+    saved = @chat.messages.create!(role: "assistant", content: "Reporte del AT 2026")
+    get saved_tax_chat_path(@chat)
+    assert_response :success
+    assert_select ".message-user", text: /Mi AT 2026/
+    assert_select ".message-assistant", text: /Reporte del año tributario 2026/
+    assert_select ".chat-result li", text: "Escala del año tributario 2026."
+    assert_select ".chat-source-list span", text: /Año tributario 2026/
+    get input_path(input)
+    assert_response :success
+    assert_select ".sheet-method", text: /SII año tributario 2026/
+    assert_select ".sheet-assumptions li", text: "Escala del año tributario 2026."
+    assert_no_match(/\bAT\s*2026/, response.body)
+    assert_equal "SII AT2026", output.reload.rules_version
+    assert_equal ["Escala del AT 2026."], output.inputs_snapshot.fetch("assumptions")
+    assert_equal "Reporte del AT 2026", saved.reload.content
   end
 
   test "missing amounts and partial year are confirmed before a calculation" do

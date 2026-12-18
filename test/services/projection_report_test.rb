@@ -95,7 +95,7 @@ class ProjectionReportTest < ActiveSupport::TestCase
     assert_equal [12_310_800, 32_432, 41_800, 300_000], totals.values_at("adjusted", "credit", "annualTax", "exempt")
   end
 
-  test "matches the AT 2026 general scale across all brackets" do
+  test "matches the general scale for tax year 2026 across all brackets" do
     { 11_265_804 => 0, 12_000_000 => 29_368, 30_000_000 => 947_963, 50_000_000 => 3_003_077,
       60_000_000 => 4_503_625, 90_000_000 => 12_505_829, 150_000_000 => 33_039_367, 300_000_000 => 87_604_555
     }.each do |base, expected|

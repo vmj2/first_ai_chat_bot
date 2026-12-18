@@ -5,6 +5,6 @@
   </div>
   <div class="message-content">
     <span class="message-author"><%= from_user ? "Tú" : "Asistente Fiscal IA" %></span>
-    <div class="message-bubble"><%= from_user ? simple_format(h(message.content)) : assistant_markdown(message.content) %></div>
+    <div class="message-bubble"><%= from_user ? simple_format(h(message.content)) : assistant_markdown(expand_tax_year(message.content)) %></div>
   </div>
 </div>

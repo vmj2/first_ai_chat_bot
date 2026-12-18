@@ -17,7 +17,7 @@ const data = (rows, extra = {}) => ({
   rows, project: true, onlyInterest: false, ...extra
 })
 
-test("SII AT2026 brackets agree with the annual calculator", () => {
+test("SII brackets for tax year 2026 agree with the annual calculator", () => {
   const unit = TABLES[2025].utm[11] * 12
   const examples = [
     [11265804, 0], [12000000, 29368], [30000000, 947963], [50000000, 3003077],
