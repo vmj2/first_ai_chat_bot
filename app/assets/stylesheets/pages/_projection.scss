@@ -22,8 +22,8 @@
   .pf-launch { color: #104fb2; border-color: #cbdef8; background: #f2f7ff; }
   .pf-launch i { margin-right: 5px; }
   dialog {
-    width: min(940px, 96vw);
-    max-width: none;
+    width: 96vw;
+    max-width: 940px;
     max-height: 92dvh;
     margin: auto;
     padding: 0;
