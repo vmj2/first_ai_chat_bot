@@ -73,6 +73,29 @@ class ChatInterviewTest < ActionDispatch::IntegrationTest
     assert_equal "Reporte del AT 2026", saved.reload.content
   end
 
+  test "explaining a term preserves the current question and does not create a report" do
+    attach(@march.merge(tax: nil))
+    assert_step "tax"
+    draft = @chat.reload.report_draft.deep_dup
+
+    assert_no_difference "Input.count" do
+      say "¿Qué significa retención nominal?", turbo: true
+    end
+    assert_includes @chat.messages.last.content, "sin ajustarlo a pesos de diciembre"
+    assert_includes @chat.messages.last.content, draft.dig("interview", "question")
+    assert_equal draft, @chat.reload.report_draft
+    say "22.260"
+    assert_step "period"
+  end
+
+  test "a fresh chat answers a definition without starting a calculation" do
+    assert_no_difference "Input.count" do
+      say "¿Qué es la base tributable?"
+    end
+    assert_includes @chat.messages.last.content, "parte de tus ingresos"
+    assert_empty @chat.reload.report_draft
+  end
+
   test "missing amounts and partial year are confirmed before a calculation" do
     attach(@march.merge(tax: nil))
     assert_step "tax"

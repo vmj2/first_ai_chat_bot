@@ -31,7 +31,7 @@ class ChatInterview
   end
 
   def applicable?
-    @slip || @source || @step || reference_id || @text.match?(/ultimo (reporte|informe)/) ||
+    glossary_answer || @slip || @source || @step || reference_id || @text.match?(/ultimo (reporte|informe)/) ||
       (calculate? && !@text.match?(/\A(?:como|por que|cuando|que)\b/)) ||
       @text.match?(/\A(usar un reporte|calcular|calcula|proyectar|estimar|iniciar proyeccion|corregir datos|editar supuestos|otro empleador|cambiar periodo|ingresar a mano|cancelar|ver supuestos)\b/) ||
       @text.match?(/\b(agrega|anade|incluye|suma|tengo|recibi|tuve|quiero agregar|declara|subir|adjuntar|ingresar)\w*\b/) && kind ||
@@ -40,6 +40,10 @@ class ChatInterview
   end
 
   def reply
+    if (explanation = glossary_answer)
+      return @step ? "#{explanation}\n\nSigamos: #{@state['question']}" : explanation
+    end
+
     return cancel if @text == "cancelar" && !@slip
     return "Elige «Usar reporte» en el encabezado del chat para ver tus reportes." if @text == "usar un reporte"
     if @step && (reference_id || @text.match?(/ultimo (reporte|informe)/)) && (@state["row"] || @state["changed"])
@@ -75,6 +79,10 @@ class ChatInterview
   end
 
   private
+
+  def glossary_answer
+    TaxGlossary.answer(I18n.transliterate(@message.delete_prefix("¿").delete_suffix("?")).downcase.strip) unless @slip
+  end
 
   def select_scenario
     id = reference_id

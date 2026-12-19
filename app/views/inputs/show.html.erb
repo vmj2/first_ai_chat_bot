@@ -56,6 +56,8 @@
         <p><%= expand_tax_year(@output.rules_version) %> · Montos en pesos chilenos (CLP).</p>
       </div>
 
+      <%= render "shared/tax_glossary" %>
+
       <% if scenario.present? %>
         <%= render "projection_details", scenario: scenario, totals: totals %>
       <% end %>
