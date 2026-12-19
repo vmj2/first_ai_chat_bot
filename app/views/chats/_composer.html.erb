@@ -1,9 +1,15 @@
-<div class="chat-composer" id="<%= @chat&.persisted? ? dom_id(@chat, :composer) : "chat_composer" %>">
+<div class="chat-composer"
+     id="<%= @chat&.persisted? ? dom_id(@chat, :composer) : "chat_composer" %>"
+     data-chat-target="composer">
+
   <% if @chat_error.present? %>
     <p class="text-danger mb-2" role="alert"><%= @chat_error %></p>
   <% end %>
 
-  <%= form_with url: tax_chat_path, method: :post, class: "chat-input-wrapper" do |form| %>
+  <%= form_with url: tax_chat_path,
+                method: :post,
+                class: "chat-input-wrapper",
+                data: { action: "turbo:submit-start->chat#showTyping turbo:submit-end->chat#hideTyping" } do |form| %>
 
     <%= hidden_field_tag :chat_id, @chat.id if @chat&.persisted? %>
 
@@ -22,7 +28,9 @@
 
   <% end %>
 
-  <p id="chat_keyboard_hint" class="chat-disclaimer mb-1">Enter para enviar. Shift + Enter para una nueva línea.</p>
+  <p id="chat_keyboard_hint" class="chat-disclaimer mb-1">
+    Enter para enviar. Shift + Enter para una nueva línea.
+  </p>
 
   <p class="chat-disclaimer">
     El asistente proporciona estimaciones y no sustituye
