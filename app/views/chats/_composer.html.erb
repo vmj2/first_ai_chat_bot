@@ -3,9 +3,40 @@
     <p class="text-danger mb-2" role="alert"><%= @chat_error %></p>
   <% end %>
 
-  <%= form_with url: tax_chat_path, method: :post, class: "chat-input-wrapper" do |form| %>
+  <% state = @chat&.report_draft&.dig("interview") %>
+  <% choices = if state
+       state["choices"]
+     elsif @source_input || @chat&.input_id
+       ChatInterview::ACTIONS
+     elsif @chat&.report_draft&.dig("projection", "rows").present?
+       ["Calcular", "Corregir datos"]
+     elsif @chat&.report_draft&.keys&.intersect?(%w[annual_taxable_income_clp annual_tax_withheld_clp])
+       ["Total anual 2025"]
+     elsif @chat&.report_draft.blank?
+       ["Ingresar a mano", "Total anual 2025", "Agregar inversión"]
+     end %>
+  <% if state || choices.present? %>
+    <div class="chat-choices" aria-label="Respuestas rápidas">
+      <% Array(choices).each do |choice| %>
+        <button type="button" data-action="chat#reply" data-reply="<%= choice %>"><%= choice %></button>
+      <% end %>
+      <% if state %>
+        <button type="button" class="cancel-turn" data-action="chat#reply" data-reply="Cancelar">Cancelar borrador</button>
+      <% end %>
+    </div>
+  <% end %>
+  <div role="status" class="chat-upload-status" data-chat-target="status"></div>
+  <input type="file" accept="application/pdf,.pdf" hidden data-chat-target="file" data-action="change->chat#read" aria-label="Liquidación en PDF">
+  <%= form_with url: tax_chat_path, method: :post, class: "chat-input-wrapper",
+        data: { action: "turbo:submit-start->chat#busy turbo:submit-end->chat#ready" } do |form| %>
 
     <%= hidden_field_tag :chat_id, @chat.id if @chat&.persisted? %>
+    <%= hidden_field_tag :turn, @messages.last&.id.to_i if @chat&.persisted? %>
+    <%= hidden_field_tag :source_id, @source_input.id if @source_input %>
+    <%= hidden_field_tag :slip, "", data: { chat_target: "slip" } %>
+    <button type="button" class="chat-clip" title="Adjuntar liquidación PDF" aria-label="Adjuntar liquidación PDF" data-action="chat#attach">
+      <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
+    </button>
 
     <%= form.text_area :message,
         value: @message,
@@ -13,7 +44,7 @@
         rows: 1,
         placeholder: "Escribe tu mensaje...",
         aria: { label: "Mensaje", describedby: "chat_keyboard_hint" },
-        data: { action: "keydown->chat#submitOnEnter" },
+        data: { chat_target: "field", action: "keydown->chat#submitOnEnter" },
         required: true %>
 
     <button type="submit" class="chat-send-btn" aria-label="Enviar mensaje" data-turbo-submits-with="&#8230;">
@@ -22,7 +53,9 @@
 
   <% end %>
 
-  <p id="chat_keyboard_hint" class="chat-disclaimer mb-1">Enter para enviar. Shift + Enter para una nueva línea.</p>
+  <p class="chat-disclaimer mb-1">Si una palabra no te queda clara, pregunta aquí. Por ejemplo: «¿Qué es la base tributable?».</p>
+
+  <p id="chat_keyboard_hint" class="chat-disclaimer mb-1">PDF de hasta 5 MB. Solo se envían los datos del cálculo. El archivo permanece en tu dispositivo.</p>
 
   <p class="chat-disclaimer">
     El asistente proporciona estimaciones y no sustituye

@@ -1,0 +1,30 @@
+<% output = input.outputs.last %>
+<% if output %>
+  <% snapshot = output.inputs_snapshot || {} %>
+  <% totals = snapshot["totals"] %>
+  <div class="chat-result">
+    <span class="chat-result-id">Reporte #<%= input.id %> · Año tributario <%= input.tax_year %><%= " · Provisional" if input.tax_year == 2027 %></span>
+    <h2><%= result_label(output) %> <%= clp(output.balance_clp.abs) unless output.balance_clp.zero? %></h2>
+    <dl>
+      <% if totals && !snapshot.dig("scenario", "annual") %>
+        <div><dt>Sueldo anual nominal</dt><dd><%= clp(totals["salary"]) %></dd></div>
+        <div><dt>Retención informada</dt><dd><%= clp(totals["observed"]) %></dd></div>
+        <div><dt>Retención estimada restante</dt><dd><%= clp(totals["projected"]) %></dd></div>
+        <div><dt>Retención anual nominal</dt><dd><%= clp(totals["observed"] + totals["projected"]) %></dd></div>
+      <% end %>
+      <% if totals && totals["capital"].positive? %>
+        <div><dt>Inversiones afectas</dt><dd><%= clp(totals["capital"]) %></dd></div>
+      <% end %>
+      <div><dt>Base anual actualizada</dt><dd><%= clp(input.annual_taxable_income_clp) %></dd></div>
+      <div><dt>Impuesto estimado</dt><dd><%= clp(output.calculated_tax_clp) %></dd></div>
+      <div><dt>Retenciones actualizadas y créditos</dt><dd><%= clp(output.withheld_tax_clp) %></dd></div>
+    </dl>
+    <% if snapshot["assumptions"].present? %>
+      <details>
+        <summary>Ver supuestos del cálculo</summary>
+        <ul><% snapshot["assumptions"].each do |text| %><li><%= expand_tax_year(text) %></li><% end %></ul>
+      </details>
+    <% end %>
+    <p>Guardado en Reportes de impuesto. Puedes agregar datos aquí para crear otra versión.</p>
+  </div>
+<% end %>

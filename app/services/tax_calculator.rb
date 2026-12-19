@@ -1,6 +1,6 @@
 class TaxCalculator
   TAX_YEAR = 2026
-  RULES_VERSION = "SII AT2026"
+  RULES_VERSION = "SII · Año tributario #{TAX_YEAR}"
 
   BRACKETS = [
     { up_to: 11_265_804, factor: 0, deduction: 0 },

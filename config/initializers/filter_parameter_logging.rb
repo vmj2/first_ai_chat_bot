@@ -6,4 +6,4 @@
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc
 ]
-Rails.application.config.filter_parameters += [:message]
+Rails.application.config.filter_parameters += [:message, :projection, :report_draft, :slip, :annual_taxable_income_clp, :annual_tax_withheld_clp]

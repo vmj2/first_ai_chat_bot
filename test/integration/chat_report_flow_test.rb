@@ -15,12 +15,14 @@ class ChatReportFlowTest < ActionDispatch::IntegrationTest
       follow_redirect!
     end
 
-    assert_select ".chat-messages .chat-report #input_annual_taxable_income_clp[value='12000000']"
-    assert_select ".chat-messages .chat-report #input_annual_tax_withheld_clp[value='0']"
-    assert_select "form[data-turbo='false'] input[type='submit'][value='Confirmar y calcular']"
+    assert_select ".chat-messages", text: /12\.000\.000.*retención|12\.000\.000.*\$0/
+    assert_select ".chat-choices button", text: "Sí"
+    assert_select ".chat-choices button", text: "No"
+    assert_select ".chat-report form", count: 0
+    assert_equal "annual_confirm", @user.chats.last.report_draft.dig("interview", "step")
   end
 
-  test "replaces the report card via Turbo while keeping an unknown amount blank" do
+  test "asks only for missing withholding via Turbo and keeps the suggested income" do
     chat = @user.chats.create!
     assert_no_difference "Input.count" do
       post_chat({ "reply" => "Falta la retención", "renta_clp" => 12_000_000, "retencion_clp" => nil }, chat: chat)
@@ -29,10 +31,11 @@ class ChatReportFlowTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, 'action="replace" target="report_chat_' + chat.id.to_s + '"'
     get saved_tax_chat_path(chat)
-    assert_select "#input_annual_taxable_income_clp[value='12000000']"
-    assert_select "#input_annual_tax_withheld_clp" do |field|
-      assert_nil field.first["value"]
-    end
+    assert_select ".chat-messages", text: /Cuánto impuesto te retuvieron/
+    state = chat.reload.report_draft.fetch("interview")
+    assert_equal "annual_tax", state.fetch("step")
+    assert_equal 12_000_000, state.dig("data", "annual", "income")
+    assert_nil state.dig("data", "annual", "withheld")
   end
 
   test "confirming uses edited values and the report link navigates outside the chat frame" do
@@ -41,7 +44,7 @@ class ChatReportFlowTest < ActionDispatch::IntegrationTest
 
     assert_difference "Input.count", 1 do
       post tax_chat_report_path(chat), params: data
-      assert_response :see_other
+      assert_redirected_to saved_tax_chat_path(chat)
     end
     assert_equal 12_000_000, chat.reload.input.annual_taxable_income_clp
     assert_empty chat.report_draft

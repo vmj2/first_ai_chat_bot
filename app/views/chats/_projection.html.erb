@@ -1,0 +1,101 @@
+<div class="pf" data-controller="projection" data-projection-url-value="<%= inputs_path %>">
+  <button type="button" class="pf-launch" data-action="projection#open" aria-haspopup="dialog">
+    <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+    <span data-ui="launch">Proyectar renta</span>
+  </button>
+  <dialog aria-labelledby="pf-title" data-ui="dialog" data-action="close->projection#closed">
+    <header>
+      <div><small>ASISTENTE FISCAL · CHILE</small><h2 id="pf-title">Proyección de renta</h2></div>
+      <button type="button" aria-label="Cerrar" class="pf-close" data-action="projection#close">×</button>
+    </header>
+    <div class="pf-body">
+      <div class="pf-row">
+        <label>Año de ingresos
+          <select data-ui="year" data-action="change->projection#yearChanged">
+            <option value="2026">2026 · Año tributario 2027</option>
+            <option value="2025">2025 · Año tributario 2026</option>
+          </select>
+        </label>
+        <label class="pf-check"><input type="checkbox" data-ui="project" checked data-action="change->projection#settings">
+          Proyectar sueldos en meses sin liquidación</label>
+      </div>
+      <div class="pf-grid">
+        <div>
+          <form method="dialog" data-turbo="false" data-ui="form" data-action="submit->projection#add">
+            <label>¿Qué quieres ingresar?
+              <select data-ui="kind" data-action="change->projection#typeChanged"></select>
+            </label>
+            <div data-ui="upload">
+              <label class="pf-file">
+                <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i> Leer liquidación PDF
+                <input type="file" accept=".pdf,application/pdf" data-ui="file" data-action="change->projection#read">
+              </label>
+              <p>Un mes por archivo, con texto seleccionable, hasta 5 MB. El PDF se lee en tu dispositivo. También puedes ingresar los datos a mano.</p>
+              <p data-ui="feedback" role="status"></p>
+            </div>
+            <div class="pf-row" data-ui="job">
+              <label>Empleador<select data-ui="payer" data-action="change->projection#payerChanged"></select></label>
+              <label>Mes<select data-ui="month" required></select></label>
+            </div>
+            <div data-ui="period">
+              <div class="pf-row">
+                <label>Trabajé desde<select data-ui="start"></select></label>
+                <label>Hasta<select data-ui="end"></select></label>
+              </div>
+              <p>Este intervalo aplica a todo el empleo. Edita un registro para cambiarlo.</p>
+            </div>
+            <p data-ui="hint"></p>
+            <label><span data-ui="baseLabel"></span>
+              <input data-ui="base" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej. 1.500.000" required>
+            </label>
+            <label data-ui="taxField"><span data-ui="taxLabel"></span>
+              <input data-ui="tax" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej. 22.500">
+            </label>
+            <label data-ui="includedField">Bono tributable ya incluido (CLP)
+              <input data-ui="included" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+              <span class="pf-help">Se cuenta en ese mes y se descuenta de la base que se repite. No lo agregues otra vez.</span>
+            </label>
+            <div class="pf-row">
+              <button class="pf-primary" type="submit" data-ui="add">Agregar</button>
+              <button type="button" data-ui="cancel" hidden data-action="projection#reset">Cancelar edición</button>
+            </div>
+          </form>
+          <p role="alert" class="pf-error" data-ui="error"></p>
+        </div>
+        <section aria-label="Estimación anual" class="pf-output">
+          <div data-ui="result" aria-live="polite"></div>
+          <div data-ui="bank" hidden>
+            <label class="pf-check"><input type="checkbox" data-ui="onlyInterest" data-action="change->projection#settings">
+              Solo tuve sueldos como dependiente e intereses de bancos o cuentas de ahorro que cumplen la exención.</label>
+            <p data-ui="exemption"></p>
+          </div>
+          <div data-ui="records"></div>
+          <details data-ui="detail" hidden>
+            <summary>Ver los 12 meses</summary>
+            <div class="pf-table">
+              <table>
+                <thead><tr><th>Mes</th><th>Base</th><th>Retenido</th><th>Estimado</th></tr></thead>
+                <tbody data-ui="months"></tbody>
+              </table>
+            </div>
+            <p>* Incluye sueldo proyectado. Cifras mensuales en pesos nominales. La retención estimada incluye bonos sin retención informada.</p>
+          </details>
+        </section>
+      </div>
+      <details class="pf-notes">
+        <summary>Supuestos y fuentes del SII</summary>
+        <p>Proyección para residentes en Chile sujetos a la escala general. Se repite la última base regular de cada empleador dentro de su intervalo. Antes de la primera liquidación se usa su base regular. Los cambios de sueldo rigen desde el mes indicado. Desmarca la proyección para sumar solo los meses registrados.</p>
+        <p>Estimamos el impuesto por empleador con la UTM de cada mes. Actualizamos sueldos y retenciones a diciembre y usamos 12 UTM de diciembre como UTA. En 2026 usamos factores estimados con la corrección monetaria. El saldo es referencial, no determina la obligación de declarar ni una devolución efectiva.</p>
+        <p>Si un bono corresponde a varios meses, usa las liquidaciones reliquidadas. Revisa el Certificado N°6. No incluimos cotizaciones desde el bruto, pérdidas, restituciones de créditos, impuestos únicos de inversiones ni regímenes especiales.</p>
+        <p><a href="https://www.sii.cl/valores_y_fechas/renta/2026/personas_naturales.html" target="_blank" rel="noopener">Tabla del año tributario 2026</a> ·
+          <a href="https://www.sii.cl/valores_y_fechas/impuesto_2da_categoria/impuesto2026.htm" target="_blank" rel="noopener">Impuesto mensual</a> ·
+          <a href="https://www.sii.cl/preguntas_frecuentes/declaracion_renta/001_140_2712.htm" target="_blank" rel="noopener">Reliquidación</a> ·
+          <a href="https://www.sii.cl/preguntas_frecuentes/declaracion_renta/001_140_1289.htm" target="_blank" rel="noopener">Intereses</a></p>
+      </details>
+      <div class="pf-save">
+        <p data-ui="notice">Al guardar se crea un reporte definitivo con los montos y supuestos. El PDF no se conserva.</p>
+        <button type="button" data-ui="save" data-action="projection#save" class="pf-primary" disabled>Crear reporte</button>
+      </div>
+    </div>
+  </dialog>
+</div>

@@ -8,7 +8,9 @@ class Input < ApplicationRecord
 
   belongs_to :user
   has_many :chats, dependent: :nullify
-  has_many :outputs
+  has_many :outputs, dependent: :destroy
+
+  before_update { throw :abort }
 
   validate :employers_are_complete
   validates :annual_taxable_income_clp, :annual_tax_withheld_clp,

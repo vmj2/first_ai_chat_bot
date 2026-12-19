@@ -1,0 +1,9 @@
+<details class="tax-glossary">
+  <summary>¿Qué significan estos términos?</summary>
+  <dl class="mt-2 mb-0">
+    <% TaxGlossary::TERMS.each do |label, _pattern, definition| %>
+      <dt><%= label %></dt>
+      <dd><%= definition %></dd>
+    <% end %>
+  </dl>
+</details>

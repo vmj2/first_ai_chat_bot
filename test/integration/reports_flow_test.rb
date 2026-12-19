@@ -48,7 +48,7 @@ class ReportsFlowTest < ActionDispatch::IntegrationTest
     post inputs_path, params: { input: { employers: [job, job] } }
     follow_redirect!
     assert_response :success
-    assert_select ".result-amount", text: "$1.049.227"
+    assert_select ".sheet-balance strong", text: "$1.049.227"
     assert_select ".detail-row", text: /Empleador 2/
   end
 

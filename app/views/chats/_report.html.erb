@@ -1,45 +1,24 @@
 <% if chat&.persisted? %>
-  <% draft = chat.report_draft %>
+  <% draft = chat.report_draft.except("projection") %>
   <div id="<%= dom_id(chat, :report) %>">
-    <% if chat.input_id.present? || draft.present? || report_input&.errors&.any? %>
+    <% if !draft["interview"] && (chat.input_id.present? || draft.present? || report_input&.errors&.any?) %>
       <section class="message message-assistant chat-report" data-chat-target="report" aria-label="Reporte del chat">
         <div class="message-avatar" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></div>
         <div class="message-content">
           <span class="message-author">Asistente Fiscal IA</span>
           <div class="message-bubble">
             <% if chat.input_id.present? %>
-              <h2>Tu reporte está listo</h2>
+              <%= render "chats/result", input: chat.input %>
               <%= link_to "Ver reporte de este chat", input_path(chat.input_id),
                           class: "btn btn-primary", data: { turbo_frame: "_top" } %>
             <% elsif draft["out_of_scope"] %>
-              <h2>Este caso no se puede calcular en el chat</h2>
-              <p class="mb-0">Por ahora el cálculo cubre solo el sueldo de un empleador como único ingreso, para el año tributario <%= TaxCalculator::TAX_YEAR %>.</p>
+              <h2>Calculemos paso a paso</h2>
+              <p class="mb-0">Adjunta tu liquidación o escribe «Calcular» para comenzar con ingresos de 2025 o 2026.</p>
             <% else %>
-              <h2>Confirma los datos del reporte</h2>
-              <p>Año tributario <%= TaxCalculator::TAX_YEAR %>. Revisa o completa los montos en pesos. Confirma solo si tu único ingreso fue el sueldo de un empleador.</p>
-
               <% if report_input&.errors&.any? %>
                 <p class="text-danger" role="alert"><%= report_input.errors.full_messages.to_sentence %></p>
               <% end %>
-
-              <%= form_with scope: :input, url: tax_chat_report_path(chat),
-                            method: :post, data: { turbo: false } do |form| %>
-                <div class="chat-report-fields">
-                  <div>
-                    <%= form.label :annual_taxable_income_clp, "Renta imponible anual (CLP)", class: "form-label" %>
-                    <%= form.number_field :annual_taxable_income_clp,
-                          value: report_input ? report_input.annual_taxable_income_clp_before_type_cast : draft["annual_taxable_income_clp"],
-                          class: "form-control", min: 0, step: 1, required: true %>
-                  </div>
-                  <div>
-                    <%= form.label :annual_tax_withheld_clp, "Impuesto retenido anual (CLP)", class: "form-label" %>
-                    <%= form.number_field :annual_tax_withheld_clp,
-                          value: report_input ? report_input.annual_tax_withheld_clp_before_type_cast : draft["annual_tax_withheld_clp"],
-                          class: "form-control", min: 0, step: 1, required: true %>
-                  </div>
-                </div>
-                <%= form.submit "Confirmar y calcular", class: "btn btn-primary" %>
-              <% end %>
+              <p>Para revisar tus montos anuales paso a paso, responde «Total anual 2025».</p>
             <% end %>
           </div>
         </div>

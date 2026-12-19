@@ -1,0 +1,133 @@
+<% annual = scenario["annual"] || {} %>
+<% months = Array(totals["months"]) %>
+<% pay, investments = Array(scenario["rows"]).partition { |row| %w[salary rate bonus].include?(row["kind"]) } %>
+<% calendar = %w[Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre] %>
+<% kinds = { "salary" => "Liquidación", "rate" => "Cambio de sueldo", "bonus" => "Bono adicional",
+             "interest" => "Interés bancario", "dividend" => "Dividendo afecto", "gain" => "Mayor valor afecto",
+             "other" => "Otra inversión afecta", "excluded" => "Fuera del IGC" } %>
+
+<% if annual.present? %>
+  <section>
+    <h2 class="report-section-title">Totales anuales ingresados</h2>
+    <dl class="sheet-figures">
+      <div><dt>Renta anual actualizada</dt><dd><%= clp(annual["income"]) %></dd></div>
+      <div><dt>Retención anual actualizada</dt><dd><%= clp(annual["withheld"]) %></dd></div>
+    </dl>
+  </section>
+<% end %>
+
+<% if pay.any? %>
+  <section>
+    <h2 class="report-section-title"><%= annual.present? ? "Bonos adicionales" : "Sueldos y bonos" %> en pesos nominales</h2>
+    <p>Estos montos aún no incorporan el reajuste a diciembre.</p>
+    <% observed = months.sum { |month| month.fetch("observed") } %>
+    <dl class="sheet-figures">
+      <% if annual.blank? %>
+        <div><dt>Renta nominal por sueldos</dt><dd><%= clp(totals["salary"]) %></dd></div>
+      <% end %>
+      <div><dt>Bonos incluidos en la renta</dt><dd><%= clp(totals["bonus"]) %></dd></div>
+      <div><dt>Retención informada</dt><dd><%= clp(observed) %></dd></div>
+      <div><dt>Retención estimada adicional</dt><dd><%= clp(totals["projected"]) %></dd></div>
+      <div><dt>Retención nominal total</dt><dd><%= clp(observed + totals["projected"]) %></dd></div>
+    </dl>
+    <% pay.group_by { |row| row["payer"] }.sort.each do |payer, entries| %>
+      <% period = scenario.fetch("periods", {})[payer.to_s] %>
+      <h3>Empleador <%= payer %>
+        <% if period %>
+          · <%= calendar[period["start"] - 1] %> a <%= calendar[period["end"] - 1].downcase %>
+        <% end %>
+      </h3>
+      <table class="sheet-table" aria-label="Registros del empleador <%= payer %>">
+        <thead>
+          <tr><th scope="col">Mes</th><th scope="col">Registro</th><th scope="col">Base tributable</th><th scope="col">Bono incluido</th><th scope="col">Retención</th></tr>
+        </thead>
+        <tbody>
+          <% entries.sort_by { |row| row["month"] }.each do |row| %>
+            <tr>
+              <th scope="row"><%= calendar[row["month"] - 1] %></th>
+              <td data-label="Registro"><%= kinds[row["kind"]] %></td>
+              <td data-label="Base tributable"><%= clp(row["base"]) %></td>
+              <td data-label="Bono incluido"><%= row["kind"] == "salary" ? clp(row["included"]) : "—" %></td>
+              <td data-label="Retención"><%= row["tax"].nil? ? "Estimada" : clp(row["tax"]) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </section>
+
+  <% if months.any? %>
+    <section>
+      <h2 class="report-section-title">Detalle mensual</h2>
+      <p>
+        Liquidaciones registradas <strong><%= totals["receipts"] %></strong> · Sueldos estimados <strong><%= totals["estimates"] %></strong>.
+        <%= scenario["project"] ? "Se proyectaron los meses sin liquidación dentro de cada período laboral." : "Solo se incluyeron los meses registrados." %>
+      </p>
+      <p>Las dos últimas columnas muestran los importes actualizados a diciembre.</p>
+      <table class="sheet-table sheet-months" aria-label="Detalle mensual de todos los empleadores">
+        <thead>
+          <tr>
+            <th scope="col">Mes</th>
+            <th scope="col">Base nominal</th>
+            <th scope="col">Bonos incluidos</th>
+            <th scope="col">Retención informada</th>
+            <th scope="col">Retención estimada</th>
+            <th scope="col">Base actualizada</th>
+            <th scope="col">Retención actualizada</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% months.each do |month| %>
+            <tr>
+              <th scope="row">
+                <%= month["name"] %><%= "*" if month["estimates"].to_i.positive? %><%= "†" if month["overlap"] %>
+              </th>
+              <td data-label="Base nominal"><%= clp(month["base"]) %></td>
+              <td data-label="Bonos incluidos"><%= clp(month["bonus"]) %></td>
+              <td data-label="Retención informada"><%= clp(month["observed"]) %></td>
+              <td data-label="Retención estimada"><%= clp(month["projected"]) %></td>
+              <td data-label="Base actualizada"><%= clp(month["adjusted"]) %></td>
+              <td data-label="Retención actualizada"><%= clp(month["credit"]) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <p class="small">
+        <% if totals["estimates"].to_i.positive? %>* Incluye sueldos estimados.<% end %>
+        <% if totals["overlap"] %>† Hubo ingresos de varios empleadores en el mismo mes.<% end %>
+      </p>
+    </section>
+  <% end %>
+<% end %>
+
+<% if investments.any? %>
+  <section>
+    <h2 class="report-section-title">Rentas de inversiones</h2>
+    <table class="sheet-table" aria-label="Inversiones ingresadas">
+      <thead>
+        <tr><th scope="col">Concepto</th><th scope="col">Monto anual actualizado</th><th scope="col">Crédito informado</th></tr>
+      </thead>
+      <tbody>
+        <% investments.each do |row| %>
+          <tr>
+            <th scope="row"><%= kinds.fetch(row["kind"], row["kind"]) %></th>
+            <td data-label="Monto actualizado"><%= clp(row["base"]) %></td>
+            <td data-label="Crédito informado"><%= clp(row["tax"]) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <dl class="sheet-figures">
+      <div><dt>Rentas afectas al impuesto global complementario (IGC)</dt><dd><%= clp(totals["capital"]) %></dd></div>
+      <div><dt>Créditos aplicados</dt><dd><%= clp(totals["credits"]) %></dd></div>
+      <div><dt>Intereses exentos</dt><dd><%= clp(totals["exempt"]) %></dd></div>
+      <div><dt>Otros montos fuera del cálculo</dt><dd><%= clp(totals["excluded"]) %></dd></div>
+    </dl>
+    <% if investments.any? { |row| row["kind"] == "interest" } %>
+      <p>
+        Umbral de intereses de 20 UTM · <%= clp(totals["threshold"]) %>.
+        <%= scenario["onlyInterest"] ? "Se indicó que solo hubo sueldos e intereses bancarios." : "No se solicitó la exención por intereses bancarios." %>
+      </p>
+    <% end %>
+  </section>
+<% end %>
