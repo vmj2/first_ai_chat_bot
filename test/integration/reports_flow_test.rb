@@ -42,11 +42,28 @@ class ReportsFlowTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "two employers are added up and shown in the report" do
+    job = { income: 20_000_000, withheld: 349_368 }
+    sign_in @carla
+    post inputs_path, params: { input: { employers: [job, job] } }
+    follow_redirect!
+    assert_response :success
+    assert_select ".sheet-balance strong", text: "$1.049.227"
+    assert_select ".detail-row", text: /Empleador 2/
+  end
+
+  test "an empty form comes back with the error" do
+    sign_in @carla
+    post inputs_path, params: { input: { employers: [{ income: "", withheld: "" }] } }
+    assert_response :unprocessable_entity
+    assert_select ".alert-danger", text: /al menos un empleador/
+  end
+
   private
 
   def post_report(user, income, withheld)
     sign_in user
-    post inputs_path, params: { input: { annual_taxable_income_clp: income, annual_tax_withheld_clp: withheld } }
+    post inputs_path, params: { input: { employers: [{ income: income, withheld: withheld }] } }
     sign_out user
     user.inputs.last
   end

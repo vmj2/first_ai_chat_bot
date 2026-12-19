@@ -43,6 +43,6 @@ class InputsController < ApplicationController
   private
 
   def input_params
-    params.require(:input).permit(:annual_taxable_income_clp, :annual_tax_withheld_clp)
+    params.require(:input).permit(employers: [:income, :withheld])
   end
 end
